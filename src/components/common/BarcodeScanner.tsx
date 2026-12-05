@@ -1,11 +1,18 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import Quagga, {
   type QuaggaJSCodeReader,
   type QuaggaJSResultObject,
   type QuaggaJSResultObject_CodeResult,
 } from '@ericblade/quagga2';
 import { normalizeValidIsbn } from '../../utils/isbnUtil';
-import { isCameraBusyError, runQuaggaCameraTask, stopQuaggaCamera } from '../../utils/quaggaUtil';
+import {
+  getNativeEanDetector,
+  isCameraBusyError,
+  runCameraTask,
+  setNativeCameraStream,
+  stopScannerCamera,
+} from '../../utils/scannerCameraUtil';
+import { createStableDetector } from '../../utils/stableDetectionUtil';
 
 function getMedian(arr: number[]) {
   const newArr = arr.toSorted((a, b) => a - b);
@@ -30,11 +37,33 @@ const locator = {
 const decoders = ['ean_reader'] satisfies QuaggaJSCodeReader[];
 const maxAcceptedErrorRate = 0.15;
 const minimumStableDetections = 3;
+const nativeDetectionIntervalMs = 100;
 const cameraBusyRetryDelays = [250, 500, 1000, 2000];
 
 const delay = (ms: number) =>
   // oxlint-disable-next-line @eslint-react/web-api-no-leaked-timeout
   new Promise((resolve) => setTimeout(resolve, ms));
+
+const getCameraConstraints = (cameraId: string | null | undefined): MediaTrackConstraints =>
+  cameraId ? { deviceId: { exact: cameraId } } : { facingMode: { ideal: 'environment' } };
+
+const retryWhenCameraBusy = async <T,>(
+  start: () => Promise<T>,
+  isCancelled: () => boolean,
+  beforeRetry?: () => Promise<void>,
+): Promise<T> => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await start();
+    } catch (error) {
+      if (isCancelled() || !isCameraBusyError(error) || attempt >= cameraBusyRetryDelays.length) {
+        throw error;
+      }
+      await beforeRetry?.();
+      await delay(cameraBusyRetryDelays[attempt]);
+    }
+  }
+};
 
 interface ScannerProps {
   scannerRef: React.RefObject<HTMLDivElement | null>;
@@ -51,13 +80,23 @@ export function BarcodeScanner({
   onError,
   onStarted,
 }: ScannerProps) {
-  const detectionHistoryRef = useRef<string[]>([]);
   const onDetectedEvent = useEffectEvent((isbn: string) => onDetected(isbn));
   const onErrorEvent = useEffectEvent(() => onError());
   const onStartedEvent = useEffectEvent(() => onStarted?.());
 
   useEffect(() => {
-    const errorCheck = (result: QuaggaJSResultObject) => {
+    const stableIsbn = createStableDetector(minimumStableDetections);
+    let cancelled = false;
+    let nativeVideo: HTMLVideoElement | undefined;
+    const isCancelled = () => cancelled;
+
+    const acceptIsbn = (isbn: string) => {
+      if (stableIsbn.push(isbn)) {
+        onDetectedEvent(isbn);
+      }
+    };
+
+    const onQuaggaDetected = (result: QuaggaJSResultObject) => {
       const { code } = result.codeResult;
       if (!code) {
         return;
@@ -65,7 +104,7 @@ export function BarcodeScanner({
 
       const isbn = normalizeValidIsbn(code);
       if (!isbn) {
-        detectionHistoryRef.current = [];
+        stableIsbn.reset();
         return;
       }
 
@@ -74,35 +113,16 @@ export function BarcodeScanner({
         return;
       }
 
-      detectionHistoryRef.current = [...detectionHistoryRef.current, isbn].slice(
-        -minimumStableDetections,
-      );
-
-      const isStableDetection =
-        detectionHistoryRef.current.length === minimumStableDetections &&
-        detectionHistoryRef.current.every((detectedIsbn) => detectedIsbn === isbn);
-
-      if (isStableDetection) {
-        detectionHistoryRef.current = [];
-        onDetectedEvent(isbn);
-      }
+      acceptIsbn(isbn);
     };
 
-    let ignoreStart = false;
-    const init = async () => {
-      for (let attempt = 0; ; attempt++) {
-        if (ignoreStart) {
-          return;
-        }
-        try {
-          await Quagga.init({
+    const startQuagga = async () => {
+      await retryWhenCameraBusy(
+        () =>
+          Quagga.init({
             inputStream: {
               type: 'LiveStream',
-              constraints: {
-                ...(cameraId
-                  ? { deviceId: { exact: cameraId } }
-                  : { facingMode: { ideal: 'environment' } }),
-              },
+              constraints: getCameraConstraints(cameraId),
               // @ts-expect-error -- works
               target: scannerRef.current,
               willReadFrequently: true,
@@ -110,37 +130,100 @@ export function BarcodeScanner({
             decoder: { readers: decoders },
             locate: true,
             locator,
-          });
-          break;
-        } catch (error) {
-          if (ignoreStart || !isCameraBusyError(error) || attempt >= cameraBusyRetryDelays.length) {
-            throw error;
-          }
-          await Quagga.stop();
-          await delay(cameraBusyRetryDelays[attempt]);
-        }
-      }
+          }),
+        isCancelled,
+        () => Quagga.stop(),
+      );
 
-      if (ignoreStart) {
+      if (cancelled) {
         await Quagga.stop();
         return;
       }
-      Quagga.onDetected(errorCheck);
+      Quagga.onDetected(onQuaggaDetected);
       Quagga.start();
       onStartedEvent();
     };
 
-    runQuaggaCameraTask(init).catch(() => {
-      if (!ignoreStart) {
+    const runNativeDetection = async (detector: BarcodeDetector, video: HTMLVideoElement) => {
+      while (!isCancelled()) {
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          try {
+            const barcodes = await detector.detect(video);
+            if (cancelled) {
+              return;
+            }
+            if (barcodes.length > 0) {
+              const isbn = barcodes
+                .map((barcode) => normalizeValidIsbn(barcode.rawValue))
+                .find(Boolean);
+              if (isbn) {
+                acceptIsbn(isbn);
+              } else {
+                stableIsbn.reset();
+              }
+            }
+          } catch (error) {
+            console.log('Native barcode detection failed:', error);
+          }
+        }
+        await delay(nativeDetectionIntervalMs);
+      }
+    };
+
+    const startNative = async (detector: BarcodeDetector) => {
+      const stream = await retryWhenCameraBusy(
+        () =>
+          navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              ...getCameraConstraints(cameraId),
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+          }),
+        isCancelled,
+      );
+      // Register the stream before anything else so a queued stop always releases it
+      setNativeCameraStream(stream);
+      if (cancelled) {
+        return;
+      }
+
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      nativeVideo = video;
+      scannerRef.current?.append(video);
+      await video.play();
+
+      if (cancelled) {
+        return;
+      }
+      onStartedEvent();
+      void runNativeDetection(detector, video);
+    };
+
+    const init = async () => {
+      const detector = await getNativeEanDetector();
+      if (cancelled) {
+        return;
+      }
+      await (detector ? startNative(detector) : startQuagga());
+    };
+
+    runCameraTask(init).catch(() => {
+      if (!cancelled) {
         onErrorEvent();
       }
     });
 
     return () => {
-      ignoreStart = true;
-      detectionHistoryRef.current = [];
-      Quagga.offDetected(errorCheck);
-      stopQuaggaCamera();
+      cancelled = true;
+      stableIsbn.reset();
+      Quagga.offDetected(onQuaggaDetected);
+      nativeVideo?.remove();
+      stopScannerCamera();
     };
   }, [cameraId, scannerRef]);
 

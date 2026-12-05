@@ -18,7 +18,7 @@ import { Book } from '../../models/book';
 import { useNavigate } from 'react-router';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 import ScanBookAddDialog from '../../components/books/ScanBookAddDialog';
-import { stopQuaggaCamera } from '../../utils/quaggaUtil';
+import { getActiveCameraTrack, stopScannerCamera } from '../../utils/scannerCameraUtil';
 
 const backCameraLabelPattern = /back|rear|environment|facing back/i;
 
@@ -87,7 +87,7 @@ export default function BookScanner() {
 
     return () => {
       cancelled = true;
-      stopQuaggaCamera();
+      stopScannerCamera();
     };
   }, []);
 
@@ -98,7 +98,7 @@ export default function BookScanner() {
   };
 
   const onCameraStarted = async () => {
-    setActiveCameraId(Quagga.CameraAccess.getActiveTrack()?.getSettings().deviceId);
+    setActiveCameraId(getActiveCameraTrack()?.getSettings().deviceId);
     // Permission is granted now, so device ids and labels are available
     const cameras = await Quagga.CameraAccess.enumerateVideoDevices().catch(() => null);
     if (cameras) {
@@ -107,7 +107,7 @@ export default function BookScanner() {
   };
 
   const restartScanner = () => {
-    stopQuaggaCamera();
+    stopScannerCamera();
     setInitialValues(undefined);
     setCreateDialogOpen(false);
     isbnSearchMutation.reset();
@@ -118,7 +118,7 @@ export default function BookScanner() {
   const onTorchClick = async () => {
     const newTorch = !torchOnRef.current;
 
-    const track = Quagga.CameraAccess.getActiveTrack();
+    const track = getActiveCameraTrack();
     const supportsTorch = track?.getCapabilities && 'torch' in track.getCapabilities();
 
     if (track && supportsTorch) {
@@ -136,7 +136,7 @@ export default function BookScanner() {
     isScanLockedRef.current = true;
     setInitialValues({ isbn });
     setCreateDialogOpen(true);
-    stopQuaggaCamera();
+    stopScannerCamera();
 
     isbnSearchMutation.mutate(isbn, {
       onSuccess: (book) => {
