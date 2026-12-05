@@ -7,7 +7,7 @@ export type ShareTheme = 'light' | 'dark';
 
 const shareProfileQuery = async (theme: ShareTheme, signal: AbortSignal) => {
   const res = await api
-    .get('api/v2/profile/share', { searchParams: { theme }, signal })
+    .post('api/v2/profile/share', { json: { theme }, signal })
     .json<ApiResponse<{ share_id: string }[]>>();
   return res.results[0].share_id;
 };
