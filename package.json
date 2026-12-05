@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "format": "oxfmt ./src",
     "format:check": "oxfmt --check ./src",
-    "prepare": "husky"
+    "prepare": "husky",
+    "gen:api": "openapi-typescript ${OPENAPI_URL:-https://eino.jankku.fi/api/v2/docs.json} --array-length -o src/data/schema.d.ts && oxfmt src/data/schema.d.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -72,6 +73,7 @@
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "license-checker": "^25.0.1",
+    "openapi-typescript": "^7.13.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
@@ -100,5 +102,10 @@
   "allowScripts": {
     "sharp@0.35.5": true,
     "sharp@0.34.5": true
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

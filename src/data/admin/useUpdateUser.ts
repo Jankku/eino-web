@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 import { zodFields } from '../../utils/zodUtil';
 import { z } from 'zod';
 
@@ -17,9 +16,10 @@ export const updateUserSchema = z.object({
 export type UpdateUser = z.infer<typeof updateUserSchema>;
 
 const updateUserQuery = async (user: UpdateUser) => {
-  const res = await api
-    .put(`api/v2/admin/users/${user.user_id}`, { json: user })
-    .json<ApiResponse<Result[]>>();
+  const res = await client.put('/admin/users/{userId}', {
+    path: { userId: user.user_id },
+    json: user,
+  });
   return res.results[0].message;
 };
 
