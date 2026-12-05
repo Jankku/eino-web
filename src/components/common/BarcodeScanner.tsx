@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import Quagga, {
   type QuaggaJSCodeReader,
   type QuaggaJSResultObject,
@@ -41,10 +41,20 @@ interface ScannerProps {
   cameraId: string | null | undefined;
   onDetected: (code: string) => void;
   onError: () => void;
+  onStarted?: () => void;
 }
 
-export function BarcodeScanner({ scannerRef, cameraId, onDetected, onError }: ScannerProps) {
+export function BarcodeScanner({
+  scannerRef,
+  cameraId,
+  onDetected,
+  onError,
+  onStarted,
+}: ScannerProps) {
   const detectionHistoryRef = useRef<string[]>([]);
+  const onDetectedEvent = useEffectEvent((isbn: string) => onDetected(isbn));
+  const onErrorEvent = useEffectEvent(() => onError());
+  const onStartedEvent = useEffectEvent(() => onStarted?.());
 
   useEffect(() => {
     const errorCheck = (result: QuaggaJSResultObject) => {
@@ -74,7 +84,7 @@ export function BarcodeScanner({ scannerRef, cameraId, onDetected, onError }: Sc
 
       if (isStableDetection) {
         detectionHistoryRef.current = [];
-        onDetected?.(isbn);
+        onDetectedEvent(isbn);
       }
     };
 
@@ -117,11 +127,12 @@ export function BarcodeScanner({ scannerRef, cameraId, onDetected, onError }: Sc
       }
       Quagga.onDetected(errorCheck);
       Quagga.start();
+      onStartedEvent();
     };
 
     runQuaggaCameraTask(init).catch(() => {
       if (!ignoreStart) {
-        onError();
+        onErrorEvent();
       }
     });
 
@@ -131,7 +142,7 @@ export function BarcodeScanner({ scannerRef, cameraId, onDetected, onError }: Sc
       Quagga.offDetected(errorCheck);
       stopQuaggaCamera();
     };
-  }, [cameraId, onDetected, onError, scannerRef]);
+  }, [cameraId, scannerRef]);
 
   return null;
 }

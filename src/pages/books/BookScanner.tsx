@@ -29,6 +29,10 @@ const findBackCamera = (cameras: MediaDeviceInfo[]) => {
   return backCameras.length > 0 ? backCameras[0] : undefined;
 };
 
+// Before camera permission is granted, browsers return devices without ids or labels.
+const getSelectableCameras = (cameras: MediaDeviceInfo[]) =>
+  cameras.filter((camera) => camera.deviceId);
+
 type TorchMediaTrackConstraintSet = MediaTrackConstraintSet & {
   torch?: boolean;
 };
@@ -43,6 +47,7 @@ export default function BookScanner() {
   const isRedirectingRef = useRef(false);
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [cameraId, setCameraId] = useState<string>();
+  const [activeCameraId, setActiveCameraId] = useState<string>();
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState<string>();
   const [initialValues, setInitialValues] = useState<Partial<Book>>();
@@ -71,8 +76,9 @@ export default function BookScanner() {
           'No cameras found. Connect a camera and allow camera access in your browser.',
         );
       } else {
-        setCameras(cameras);
-        setCameraId(findBackCamera(cameras)?.deviceId);
+        const selectableCameras = getSelectableCameras(cameras);
+        setCameras(selectableCameras);
+        setCameraId(findBackCamera(selectableCameras)?.deviceId);
       }
       setCameraReady(true);
     };
@@ -89,6 +95,15 @@ export default function BookScanner() {
     setCameraError(
       'Unable to start the camera. Allow camera access in your browser and make sure the camera is not in use by another app.',
     );
+  };
+
+  const onCameraStarted = async () => {
+    setActiveCameraId(Quagga.CameraAccess.getActiveTrack()?.getSettings().deviceId);
+    // Permission is granted now, so device ids and labels are available
+    const cameras = await Quagga.CameraAccess.enumerateVideoDevices().catch(() => null);
+    if (cameras) {
+      setCameras(getSelectableCameras(cameras));
+    }
   };
 
   const restartScanner = () => {
@@ -190,6 +205,7 @@ export default function BookScanner() {
             cameraId={cameraId}
             onDetected={onDetected}
             onError={onCameraError}
+            onStarted={onCameraStarted}
           />
         ) : null}
       </Box>
@@ -200,7 +216,8 @@ export default function BookScanner() {
             native
             label="Camera"
             inputProps={{ id: cameraSelectId }}
-            value={cameraId}
+            value={cameraId ?? activeCameraId ?? ''}
+            disabled={cameras.length === 0}
             onChange={(event) => setCameraId(event.target.value)}
           >
             {cameras.map((camera) => (
