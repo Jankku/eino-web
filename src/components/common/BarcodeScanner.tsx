@@ -5,7 +5,7 @@ import Quagga, {
   type QuaggaJSResultObject_CodeResult,
 } from '@ericblade/quagga2';
 import { normalizeValidIsbn } from '../../utils/isbnUtil';
-import { stopQuaggaCamera } from '../../utils/quaggaUtil';
+import { isCameraBusyError, runQuaggaCameraTask, stopQuaggaCamera } from '../../utils/quaggaUtil';
 
 function getMedian(arr: number[]) {
   const newArr = arr.toSorted((a, b) => a - b);
@@ -30,6 +30,11 @@ const locator = {
 const decoders = ['ean_reader'] satisfies QuaggaJSCodeReader[];
 const maxAcceptedErrorRate = 0.15;
 const minimumStableDetections = 3;
+const cameraBusyRetryDelays = [250, 500, 1000, 2000];
+
+const delay = (ms: number) =>
+  // oxlint-disable-next-line @eslint-react/web-api-no-leaked-timeout
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 interface ScannerProps {
   scannerRef: React.RefObject<HTMLDivElement | null>;
@@ -75,52 +80,46 @@ export function BarcodeScanner({ scannerRef, cameraId, onDetected, onError }: Sc
 
     let ignoreStart = false;
     const init = async () => {
-      // oxlint-disable-next-line @eslint-react/web-api-no-leaked-timeout
-      await new Promise((resolve) => setTimeout(resolve, 1));
-      if (ignoreStart) {
-        return;
-      }
-      await Quagga.init(
-        {
-          inputStream: {
-            type: 'LiveStream',
-            constraints: {
-              ...(cameraId
-                ? { deviceId: { exact: cameraId } }
-                : { facingMode: { ideal: 'environment' } }),
+      for (let attempt = 0; ; attempt++) {
+        if (ignoreStart) {
+          return;
+        }
+        try {
+          await Quagga.init({
+            inputStream: {
+              type: 'LiveStream',
+              constraints: {
+                ...(cameraId
+                  ? { deviceId: { exact: cameraId } }
+                  : { facingMode: { ideal: 'environment' } }),
+              },
+              // @ts-expect-error -- works
+              target: scannerRef.current,
+              willReadFrequently: true,
             },
-            // @ts-expect-error -- works
-            target: scannerRef.current,
-            willReadFrequently: true,
-          },
-          decoder: { readers: decoders },
-          locate: true,
-          locator,
-        },
-        (err) => {
-          if (ignoreStart) {
-            void stopQuaggaCamera();
-            return;
+            decoder: { readers: decoders },
+            locate: true,
+            locator,
+          });
+          break;
+        } catch (error) {
+          if (ignoreStart || !isCameraBusyError(error) || attempt >= cameraBusyRetryDelays.length) {
+            throw error;
           }
-          if (err) {
-            onError();
-            return;
-          }
-          try {
-            Quagga.start();
-          } catch {
-            onError();
-          }
-        },
-      );
+          await Quagga.stop();
+          await delay(cameraBusyRetryDelays[attempt]);
+        }
+      }
+
       if (ignoreStart) {
-        await stopQuaggaCamera();
+        await Quagga.stop();
         return;
       }
       Quagga.onDetected(errorCheck);
+      Quagga.start();
     };
 
-    init().catch(() => {
+    runQuaggaCameraTask(init).catch(() => {
       if (!ignoreStart) {
         onError();
       }
