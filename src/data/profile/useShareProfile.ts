@@ -1,14 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { isHTTPError } from 'ky';
-import { api } from '../api';
-import { ApiResponse } from '../types';
+import { client, type ApiBody } from '../client';
 
-export type ShareTheme = 'light' | 'dark';
+export type ShareTheme = NonNullable<ApiBody<'/profile/share', 'post'>['theme']>;
 
 const shareProfileQuery = async (theme: ShareTheme, signal: AbortSignal) => {
-  const res = await api
-    .post('api/v2/profile/share', { json: { theme }, signal })
-    .json<ApiResponse<{ share_id: string }[]>>();
+  const res = await client.post('/profile/share', { json: { theme }, signal });
   return res.results[0].share_id;
 };
 

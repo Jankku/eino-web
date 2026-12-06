@@ -1,27 +1,5 @@
-export type ApiResponse<T> = {
-  results: T;
-};
+import type { Schemas } from './client';
 
-export type PageParams = {
-  page: number;
-  pageSize: number;
-};
+export type Pagination = Schemas['Pagination'];
 
-export type Pagination = PageParams & {
-  total: number;
-  totalPages: number;
-};
-
-export type PaginatedResponse<T> = ApiResponse<T[]> & {
-  pagination: Pagination;
-};
-
-export type Result = {
-  name: string;
-  message: string;
-};
-
-export type ResultWithTokens = Result & {
-  accessToken: string;
-  refreshToken: string;
-};
+export type PageParams = Pick<Pagination, 'page' | 'pageSize'>;

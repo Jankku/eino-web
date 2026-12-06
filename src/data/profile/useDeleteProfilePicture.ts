@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const deleteProfilePictureQuery = async () => {
-  const res = await api.delete('api/v2/profile/profilepicture').json<ApiResponse<Result[]>>();
+  const res = await client.delete('/profile/profilepicture');
   return res.results[0];
 };
 

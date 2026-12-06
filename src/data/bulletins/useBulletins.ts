@@ -1,19 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse } from '../types';
-import { DbBulletin } from '../../models/bulletin';
+import { client, type Schemas } from '../client';
 
-export type ShownBulletin = Pick<DbBulletin, 'id' | 'title' | 'message' | 'name' | 'type'> & {
-  condition?: DbBulletin['condition'];
-};
+export type ShownBulletin = Schemas['ShownBulletinList']['results'][number];
 
 const publicBulletinQuery = async () => {
-  const res = await api.get('api/v2/bulletins/public').json<ApiResponse<ShownBulletin[]>>();
+  const res = await client.get('/bulletins/public');
   return res.results;
 };
 
 const userBulletinQuery = async () => {
-  const res = await api.get('api/v2/bulletins/user').json<ApiResponse<ShownBulletin[]>>();
+  const res = await client.get('/bulletins/user');
   return res.results;
 };
 

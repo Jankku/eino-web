@@ -1,5 +1,8 @@
 import { DateTime } from 'luxon';
 import { z } from 'zod';
+import type { Schemas } from '../data/client';
+import { languageCodes } from '../utils/languages';
+import { bookStatus } from './bookStatus';
 
 export const bookSchema = z.object({
   isbn: z.string().min(0).max(255).trim().default(''),
@@ -9,31 +12,21 @@ export const bookSchema = z.object({
   image_url: z.union([z.url().trim().nullable().default(null), z.literal('')]),
   pages: z.coerce.number().nonnegative().default(0),
   year: z.coerce.number().nonnegative().default(DateTime.now().year),
-  status: z.enum(['reading', 'completed', 'on-hold', 'dropped', 'planned']),
+  status: z.enum(bookStatus.map((s) => s.value)),
   score: z.coerce.number().nonnegative().max(10).default(0),
   note: z.string().nullish().default(''),
   language_code: z
-    .string()
+    .union([z.enum(languageCodes), z.literal('')])
     .nullish()
     .default(null)
-    .transform((v) => (typeof v === 'string' && v?.length === 0 ? null : v)),
+    .transform((v) => v || null),
   start_date: z.string(),
   end_date: z.string(),
 });
 
-export const bookWithIdSchema = bookSchema.extend({
-  book_id: z.uuid(),
-  created_on: z.string(),
-});
-
 export type Book = z.infer<typeof bookSchema>;
-export type BookLookup = Pick<
-  Book,
-  'isbn' | 'title' | 'author' | 'publisher' | 'pages' | 'year' | 'language_code'
-> & {
-  image_url?: Book['image_url'];
-};
-export type BookWithId = z.infer<typeof bookWithIdSchema>;
+export type BookLookup = Schemas['BookLookupList']['results'][number];
+export type BookWithId = Schemas['Book'];
 
 export const getNewBookValues = (
   book: Book,

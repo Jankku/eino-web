@@ -1,3 +1,6 @@
+import type { Schemas } from '../data/client';
+
+export type LanguageCode = Schemas['LanguageCode'];
 export type Language = (typeof languages)[number];
 
 export const languageCodeToName = (code: string | null) =>
@@ -27,7 +30,6 @@ export const languages = [
   { code: 'eu', englishName: 'Basque', nativeName: 'euskara, euskera' },
   { code: 'be', englishName: 'Belarusian', nativeName: 'Беларуская' },
   { code: 'bn', englishName: 'Bengali', nativeName: 'বাংলা' },
-  { code: 'bh', englishName: 'Bihari', nativeName: 'भोजपुरी' },
   { code: 'bi', englishName: 'Bislama', nativeName: 'Bislama' },
   { code: 'bs', englishName: 'Bosnian', nativeName: 'bosanski jezik' },
   { code: 'br', englishName: 'Breton', nativeName: 'brezhoneg' },
@@ -37,6 +39,7 @@ export const languages = [
   { code: 'ch', englishName: 'Chamorro', nativeName: 'Chamoru' },
   { code: 'ce', englishName: 'Chechen', nativeName: 'нохчийн мотт' },
   { code: 'ny', englishName: 'Chichewa; Chewa; Nyanja', nativeName: 'chiCheŵa, chinyanja' },
+  { code: 'dz', englishName: 'Dzongkha', nativeName: 'རྫོང་ཁ' },
   { code: 'zh', englishName: 'Chinese', nativeName: '中文 (Zhōngwén), 汉语, 漢語' },
   { code: 'cv', englishName: 'Chuvash', nativeName: 'чӑваш чӗлхи' },
   { code: 'kw', englishName: 'Cornish', nativeName: 'Kernewek' },
@@ -202,4 +205,7 @@ export const languages = [
   { code: 'yi', englishName: 'Yiddish', nativeName: 'ייִדיש' },
   { code: 'yo', englishName: 'Yoruba', nativeName: 'Yorùbá' },
   { code: 'za', englishName: 'Zhuang, Chuang', nativeName: 'Saɯ cueŋƅ, Saw cuengh' },
-];
+  { code: 'zu', englishName: 'Zulu', nativeName: 'isiZulu' },
+] satisfies { code: LanguageCode; englishName: string; nativeName: string }[];
+
+export const languageCodes = languages.map((l) => l.code);

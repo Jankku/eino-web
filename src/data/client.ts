@@ -55,8 +55,15 @@ type OptionsArg<O> =
     ? [options?: RequestOptions<O>]
     : [options: RequestOptions<O>];
 
-export type ApiResult<P extends keyof paths, M extends Method = 'get'> = ResponseBody<
+/** Successful response body of an endpoint. */
+export type ApiResponse<P extends keyof paths, M extends Method = 'get'> = ResponseBody<
   Operation<P, M>
+>;
+/** JSON request body of an endpoint. */
+export type ApiBody<P extends keyof paths, M extends Method> = RequestBody<Operation<P, M>>;
+/** Query parameters of an endpoint. */
+export type ApiQuery<P extends keyof paths, M extends Method = 'get'> = WidenQuery<
+  QueryParams<Operation<P, M>>
 >;
 
 function buildUrl(path: string, pathParams?: Record<string, unknown>) {
@@ -68,10 +75,13 @@ function buildUrl(path: string, pathParams?: Record<string, unknown>) {
   return `api/v2${resolved}`;
 }
 
+/** Drops unset values. Empty strings count as unset, as the API rejects e.g. an empty filter. */
 function toSearchParams(query?: Record<string, unknown>) {
   if (!query) return undefined;
   return Object.fromEntries(
-    Object.entries(query).filter(([, value]) => value !== undefined && value !== null),
+    Object.entries(query).filter(
+      ([, value]) => value !== undefined && value !== null && value !== '',
+    ),
   ) as Record<string, string | number | boolean>;
 }
 

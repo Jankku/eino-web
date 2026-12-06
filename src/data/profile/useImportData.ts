@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import type { ApiResponse } from '../client';
 
 const importDataQuery = async (data: Blob) => {
+  // Sends the export file as is, so it goes through ky directly instead of the typed JSON client.
   const res = await api
     .post('api/v2/profile/import', { body: data, timeout: 30_000 })
-    .json<ApiResponse<Result[]>>();
+    .json<ApiResponse<'/profile/import', 'post'>>();
   return res.results[0];
 };
 

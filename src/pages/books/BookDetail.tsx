@@ -39,29 +39,30 @@ export default function BookDetail() {
   const isPlanned = data.status === 'planned';
   const isCompleted = data.status === 'completed';
 
-  const diffInDays = DateTime.fromISO(data.end_date).diff(
-    DateTime.fromISO(data.start_date),
-    'days',
-  ).days;
-  const diffLongerThanYear = diffInDays >= 365;
+  const start = data.start_date ? DateTime.fromISO(data.start_date) : null;
+  const end = data.end_date ? DateTime.fromISO(data.end_date) : null;
 
-  const readingTimeRelative = DateTime.fromISO(data.end_date)
-    .diff(DateTime.fromISO(data.start_date), diffLongerThanYear ? 'years' : 'days')
-    .toHuman({ maximumFractionDigits: 0 });
+  const diffLongerThanYear = start && end ? end.diff(start, 'days').days >= 365 : false;
 
-  const endDateRelativeToNow = DateTime.fromISO(data.end_date).toRelative();
+  const readingTimeRelative =
+    start && end
+      ? end.diff(start, diffLongerThanYear ? 'years' : 'days').toHuman({ maximumFractionDigits: 0 })
+      : null;
+
+  const endDateRelativeToNow = end?.toRelative();
 
   const formattedStatus = capitalize(data.status);
 
-  const statusChipText = isCompleted
-    ? `${formattedStatus} ${endDateRelativeToNow} in ${readingTimeRelative}`
-    : data.status === 'dropped' && data.end_date
-      ? `${formattedStatus} ${endDateRelativeToNow}`
-      : data.status === 'reading'
-        ? `${formattedStatus} for ${readingTimeRelative}`
-        : data.status === 'on-hold' && data.end_date
-          ? `${formattedStatus} for ${endDateRelativeToNow?.replace('ago', '')}`
-          : formattedStatus;
+  const statusChipText =
+    isCompleted && end && readingTimeRelative
+      ? `${formattedStatus} ${endDateRelativeToNow} in ${readingTimeRelative}`
+      : data.status === 'dropped' && end
+        ? `${formattedStatus} ${endDateRelativeToNow}`
+        : data.status === 'reading' && readingTimeRelative
+          ? `${formattedStatus} for ${readingTimeRelative}`
+          : data.status === 'on-hold' && end
+            ? `${formattedStatus} for ${endDateRelativeToNow?.replace('ago', '')}`
+            : formattedStatus;
 
   const copyToClipboard = async () => {
     const contents = data.author ? `${data.author} - ${data.title}` : data.title;
@@ -133,7 +134,11 @@ export default function BookDetail() {
               <StatusChip
                 status={data.status}
                 chipText={statusChipText}
-                tooltipText={`Reading time: ${readingTimeRelative} (${DateTime.fromISO(data.start_date).toLocaleString()}–${DateTime.fromISO(data.end_date).toLocaleString()})`}
+                tooltipText={
+                  start && end
+                    ? `Reading time: ${readingTimeRelative} (${start.toLocaleString()}–${end.toLocaleString()})`
+                    : ''
+                }
               />
             </Stack>
             <Stack sx={{ mb: 2 }}>

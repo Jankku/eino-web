@@ -1,13 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
+import { client } from '../client';
 import { getMovieDetailQuery } from './useMovieDetail';
-import { Movie, MovieWithId } from '../../models/movie';
-import { ApiResponse } from '../types';
+import { Movie } from '../../models/movie';
 
 const updateMovieQuery = async (movieId: string, movie: Movie) => {
-  const res = await api
-    .put(`api/v2/list/movies/update/${movieId}`, { json: movie })
-    .json<ApiResponse<MovieWithId[]>>();
+  const res = await client.put('/list/movies/update/{movieId}', { path: { movieId }, json: movie });
   return res.results[0];
 };
 

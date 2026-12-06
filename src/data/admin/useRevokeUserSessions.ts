@@ -1,11 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const revokeUserSessionsQuery = async (id: string) => {
-  const res = await api
-    .post(`api/v2/admin/users/${id}/sessions/revoke`)
-    .json<ApiResponse<Result[]>>();
+  const res = await client.post('/admin/users/{userId}/sessions/revoke', { path: { userId: id } });
   return res.results[0].message;
 };
 

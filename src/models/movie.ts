@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon';
 import { z } from 'zod';
+import type { Schemas } from '../data/client';
+import { movieStatus } from './movieStatus';
 
 export const movieSchema = z.object({
   title: z.string().min(0).max(255).trim().default(''),
@@ -12,21 +14,16 @@ export const movieSchema = z.object({
   ]),
   duration: z.coerce.number().nonnegative().default(0),
   year: z.coerce.number().nonnegative().default(DateTime.now().year),
-  status: z.enum(['watching', 'completed', 'on-hold', 'dropped', 'planned']),
+  status: z.enum(movieStatus.map((s) => s.value)),
   score: z.coerce.number().nonnegative().max(10).default(0),
   note: z.string().nullish().default(''),
   start_date: z.string(),
   end_date: z.string(),
 });
 
-export const movieWithIdSchema = movieSchema.extend({
-  movie_id: z.uuid(),
-  created_on: z.string(),
-});
-
 export type Movie = z.infer<typeof movieSchema>;
 
-export type MovieWithId = z.infer<typeof movieWithIdSchema>;
+export type MovieWithId = Schemas['Movie'];
 
 export const getNewMovieValues = (
   movie: Movie,

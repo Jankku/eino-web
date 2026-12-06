@@ -1,14 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 import { Bulletin } from '../../models/bulletin';
 
 type CreateBulletin = Bulletin & { visibleToUserIds?: string[] };
 
 const createBulletinQuery = async (body: CreateBulletin) => {
-  const res = await api
-    .post('api/v2/admin/bulletins', { json: body })
-    .json<ApiResponse<Result[]>>();
+  const res = await client.post('/admin/bulletins', { json: body });
   return res.results[0].message;
 };
 

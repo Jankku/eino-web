@@ -1,12 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { MovieWithId } from '../../models/movie';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 export const getMovieDetailQuery = async (movieId: string) => {
-  const res = await api
-    .get(`api/v2/list/movies/movie/${movieId}`)
-    .json<ApiResponse<MovieWithId[]>>();
+  const res = await client.get('/list/movies/movie/{movieId}', { path: { movieId } });
   return res.results[0];
 };
 

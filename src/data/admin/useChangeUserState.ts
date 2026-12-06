@@ -1,27 +1,19 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
-const enableUserQuery = async (id: string) => {
-  const res = await api.post(`api/v2/admin/users/${id}/enable`).json<ApiResponse<Result[]>>();
+const changeUserStateQuery = async ({ id, disabled }: { id: string; disabled: boolean }) => {
+  const options = { path: { userId: id } };
+  const res = disabled
+    ? await client.post('/admin/users/{userId}/enable', options)
+    : await client.post('/admin/users/{userId}/disable', options);
   return res.results[0].message;
 };
-
-const disableUserQuery = async (id: string) => {
-  const res = await api.post(`api/v2/admin/users/${id}/disable`).json<ApiResponse<Result[]>>();
-  return res.results[0].message;
-};
-
-const mutationFn = (disabled: boolean) => (id: string) =>
-  disabled ? enableUserQuery(id) : disableUserQuery(id);
 
 export const useChangeUserState = () => {
   const queryClient = useQueryClient();
   return useMutation({
     throwOnError: false,
-    mutationFn: ({ id, disabled }: { id: string; disabled: boolean }) => {
-      return mutationFn(disabled)(id);
-    },
+    mutationFn: changeUserStateQuery,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   });
 };

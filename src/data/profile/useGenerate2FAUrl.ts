@@ -1,11 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 const generateUrlQuery = async () => {
-  const res = await api
-    .post('api/v2/auth/2fa/generate')
-    .json<ApiResponse<{ totpUrl: string; qrCodeUrl: string }[]>>();
+  const res = await client.post('/auth/2fa/generate');
   return res.results[0];
 };
 

@@ -1,20 +1,4 @@
-import { api } from './api';
-import { PaginatedResponse, PageParams, Pagination } from './types';
-
-export async function getPage<T>(
-  path: string,
-  params: PageParams,
-  searchParams: Record<string, string> = {},
-) {
-  return api
-    .get(path, {
-      searchParams: {
-        ...Object.fromEntries(Object.entries(searchParams).filter(([, value]) => value !== '')),
-        ...params,
-      },
-    })
-    .json<PaginatedResponse<T>>();
-}
+import type { Pagination } from './types';
 
 /**
  * The spec marks `pagination` optional because it is only present when `page` or `pageSize` is sent.

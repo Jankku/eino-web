@@ -1,11 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 export const getBookCoversQuery = async (query: string) => {
-  const res = await api
-    .get('api/v2/list/books/images', { searchParams: { query } })
-    .json<ApiResponse<string[]>>();
+  const res = await client.get('/list/books/images', { query: { query } });
   return res.results;
 };
 

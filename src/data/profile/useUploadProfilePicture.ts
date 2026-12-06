@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import type { ApiResponse } from '../client';
 
 const getFormData = (data: Blob) => {
   const formData = new FormData();
@@ -13,12 +13,13 @@ const uploadProfilePictureQuery = async (data: Blob) => {
     throw new Error('A non-empty picture is required for upload.');
   }
 
+  // Multipart upload, so it goes through ky directly instead of the typed JSON client.
   const res = await api
     .post('api/v2/profile/profilepicture', {
       body: getFormData(data),
       timeout: 5000,
     })
-    .json<ApiResponse<Result[]>>();
+    .json<ApiResponse<'/profile/profilepicture', 'post'>>();
   return res.results[0];
 };
 

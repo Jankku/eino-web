@@ -14,7 +14,7 @@ import { useIsMobile } from '../../../hooks/useIsMobile';
 
 const formatter = new Intl.NumberFormat();
 
-const statuses = ['completed', 'reading', 'on-hold', 'dropped', 'planned'];
+const statuses = ['completed', 'reading', 'on-hold', 'dropped', 'planned'] as const;
 
 type BookStatsProps = {
   stats: Profile['stats']['book'];

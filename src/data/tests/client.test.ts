@@ -14,12 +14,12 @@ const mockResponse = (body: unknown, status = 200) =>
 describe('client', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('prefixes the path and drops undefined query values', async () => {
+  it('prefixes the path and drops unset query values', async () => {
     mockResponse({ results: [] });
-    await client.get('/admin/audits', {
-      query: { page: 2, pageSize: 25, security_events: undefined },
+    await client.get('/list/books/all', {
+      query: { page: 2, pageSize: 25, filter: '', sort: undefined },
     });
-    expect(api).toHaveBeenCalledWith('api/v2/admin/audits', {
+    expect(api).toHaveBeenCalledWith('api/v2/list/books/all', {
       method: 'get',
       searchParams: { page: 2, pageSize: 25 },
     });
