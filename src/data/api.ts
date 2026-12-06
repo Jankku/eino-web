@@ -1,7 +1,12 @@
 import ky, { isHTTPError } from 'ky';
 import { z } from 'zod';
 import { errorSchema } from '../utils/zodUtil.ts';
-import { clearTokens, getAccessToken, getRefreshToken, setAccessToken } from '../utils/tokenStorage.ts';
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+} from '../utils/tokenStorage.ts';
 
 const API_URL = new URL('/api', import.meta.env.VITE_BASE_URL).toString();
 
