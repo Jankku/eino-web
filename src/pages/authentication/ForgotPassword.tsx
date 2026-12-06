@@ -32,8 +32,8 @@ export default function ForgotPassword() {
 
   const onSubmit = async ({ email }: { email: string }) => {
     forgotPassword.mutate(email, {
-      onSuccess: ({ message, is2FAEnabled }) => {
-        navigate('/reset-password', { state: { email, is2FAEnabled } });
+      onSuccess: ({ message }) => {
+        navigate('/reset-password', { state: { email } });
         showSuccessSnackbar(message);
       },
       onError: async (error) => {
