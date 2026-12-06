@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const deleteMovieQuery = async (movieId: string) => {
-  return await api.delete(`api/v2/list/movies/delete/${movieId}`).json<ApiResponse<Result[]>>();
+  return await client.delete('/list/movies/delete/{movieId}', { path: { movieId } });
 };
 
 export const useDeleteMovie = () => {

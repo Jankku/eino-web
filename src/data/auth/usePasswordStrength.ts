@@ -1,11 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 const passwordStrengthQuery = async (password: string) => {
-  const res = await api
-    .post('api/v2/auth/passwordstrength', { json: { password } })
-    .json<ApiResponse<{ score: number; message: string }[]>>();
+  const res = await client.post('/auth/passwordstrength', { json: { password } });
   return res.results[0];
 };
 

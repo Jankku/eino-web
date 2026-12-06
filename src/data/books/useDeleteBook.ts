@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const deleteBookQuery = async (bookId: string) => {
-  return await api.delete(`api/v2/list/books/delete/${bookId}`).json<ApiResponse<Result[]>>();
+  return await client.delete('/list/books/delete/{bookId}', { path: { bookId } });
 };
 
 export const useDeleteBook = () => {

@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const updateEmailQuery = async () => {
-  return await api.post('api/v2/email/sendconfirmation').json<ApiResponse<Result[]>>();
+  return await client.post('/email/sendconfirmation');
 };
 
 export const useSendEmailConfirmation = () => {

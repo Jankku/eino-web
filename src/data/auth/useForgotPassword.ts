@@ -1,13 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
-
-type ForgotPasswordResponse = Result & { is2FAEnabled: boolean };
+import { client } from '../client';
 
 const forgotPasswordQuery = async (email: string) => {
-  const res = await api
-    .post('api/v2/auth/password/forgot', { json: { email } })
-    .json<ApiResponse<ForgotPasswordResponse[]>>();
+  const res = await client.post('/auth/password/forgot', { json: { email } });
   return res.results[0];
 };
 

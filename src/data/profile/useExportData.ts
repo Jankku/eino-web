@@ -1,21 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
-import { ProfileExport } from './profile.types';
+import { client, type ApiBody } from '../client';
 
-const exportDataQuery = async ({
-  password,
-  includeAuditLog,
-}: {
-  password: string;
-  includeAuditLog: boolean;
-}) => {
-  return await api
-    .post('api/v2/profile/export', { json: { password, includeAuditLog } })
-    .json<ProfileExport>();
+type ExportDataBody = ApiBody<'/profile/export', 'post'>;
+
+const exportDataQuery = async (body: ExportDataBody) => {
+  return await client.post('/profile/export', { json: body });
 };
 
 export const useExportData = () =>
   useMutation({
     throwOnError: false,
-    mutationFn: (form: { password: string; includeAuditLog: boolean }) => exportDataQuery(form),
+    mutationFn: exportDataQuery,
   });

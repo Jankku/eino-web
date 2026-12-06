@@ -35,24 +35,26 @@ export default function ResetPassword() {
     setError,
   } = formMethods;
   const resetPassword = useResetPassword();
-  const email = state?.email;
-  const is2FAEnabled = state?.is2FAEnabled;
+  const email: string | undefined = state?.email;
 
-  const onSubmit = async (body: Partial<ResetPasswordBody>) => {
+  const onSubmit = async (body: Omit<ResetPasswordBody, 'email'>) => {
     if (!email) return navigate('/forgot-password', { replace: true });
 
-    resetPassword.mutate({ ...body, email } as ResetPasswordBody, {
-      onSuccess: (message) => {
-        navigate('/login', { replace: true });
-        showSuccessSnackbar(message);
+    resetPassword.mutate(
+      { ...body, email },
+      {
+        onSuccess: (message) => {
+          navigate('/login', { replace: true });
+          showSuccessSnackbar(message);
+        },
+        onError: async (error) => {
+          const errors = parseError(error);
+          setError('root.serverError', {
+            message: errors[0].message,
+          });
+        },
       },
-      onError: async (error) => {
-        const errors = parseError(error);
-        setError('root.serverError', {
-          message: errors[0].message,
-        });
-      },
-    });
+    );
   };
 
   return (
@@ -72,8 +74,8 @@ export default function ResetPassword() {
             }}
           >
             <Typography>
-              Enter the one-time code sent to your email ({email}), your new password and 2FA code
-              if requested.
+              Enter the one-time code sent to your email ({email}), your new password and, if you
+              have enabled two-factor authentication, your 2FA code.
             </Typography>
 
             <PasswordField name="newPassword" label="New password" autoComplete="new-password" />
@@ -83,13 +85,11 @@ export default function ResetPassword() {
                 gap: 1,
               }}
             >
-              {is2FAEnabled ? (
-                <TextField
-                  name="twoFactorCode"
-                  label="Enter your 2FA code"
-                  autoComplete="one-time-code"
-                />
-              ) : undefined}
+              <TextField
+                name="twoFactorCode"
+                label="2FA code (if enabled)"
+                autoComplete="one-time-code"
+              />
               {errors.root?.serverError?.message ? (
                 <ErrorMessage message={errors.root.serverError.message} />
               ) : null}

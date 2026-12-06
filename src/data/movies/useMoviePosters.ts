@@ -1,11 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 export const getMoviePostersQuery = async (query: string) => {
-  const res = await api
-    .get('api/v2/list/movies/images', { searchParams: { query } })
-    .json<ApiResponse<string[]>>();
+  const res = await client.get('/list/movies/images', { query: { query } });
   return res.results;
 };
 

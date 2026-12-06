@@ -33,25 +33,27 @@ export default function MovieDetail() {
 
   const isCompleted = data.status === 'completed';
 
-  const endDateRelativeToNow = DateTime.fromISO(data.end_date).toRelative();
+  const start = data.start_date ? DateTime.fromISO(data.start_date) : null;
+  const end = data.end_date ? DateTime.fromISO(data.end_date) : null;
+
+  const endDateRelativeToNow = end?.toRelative();
 
   const formattedStatus = capitalize(data.status);
 
   const statusText =
-    (isCompleted || data.status === 'dropped') && data.end_date
+    (isCompleted || data.status === 'dropped') && end
       ? `${formattedStatus} ${endDateRelativeToNow}`
-      : data.status === 'on-hold' && data.end_date
+      : data.status === 'on-hold' && end
         ? `${formattedStatus} for ${endDateRelativeToNow?.replace('ago', '')}`
         : formattedStatus;
 
-  const start = DateTime.fromISO(data.start_date);
-  const end = DateTime.fromISO(data.end_date);
-  const sameDay = start.hasSame(end, 'day');
-  const statusTooltipText = isCompleted
-    ? `Watched: ${
-        sameDay ? start.toLocaleString() : `${start.toLocaleString()}–${end.toLocaleString()}`
-      }`
-    : '';
+  const sameDay = start && end ? start.hasSame(end, 'day') : false;
+  const statusTooltipText =
+    isCompleted && start && end
+      ? `Watched: ${
+          sameDay ? start.toLocaleString() : `${start.toLocaleString()}–${end.toLocaleString()}`
+        }`
+      : '';
 
   const overOneHour = data.duration >= 60;
   const overTwoHours = data.duration >= 120;

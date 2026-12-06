@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 import { bulletinSchema } from '../../models/bulletin';
 import { z } from 'zod';
 
@@ -9,9 +8,10 @@ export const updateBulletinSchema = bulletinSchema.extend({ id: z.string() });
 export type UpdateBulletin = z.infer<typeof updateBulletinSchema>;
 
 const updateBulletinQuery = async (bulletin: UpdateBulletin) => {
-  const res = await api
-    .put(`api/v2/admin/bulletins/${bulletin.id}`, { json: bulletin })
-    .json<ApiResponse<Result[]>>();
+  const res = await client.put('/admin/bulletins/{bulletinId}', {
+    path: { bulletinId: bulletin.id },
+    json: bulletin,
+  });
   return res.results[0].message;
 };
 

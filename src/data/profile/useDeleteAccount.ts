@@ -1,16 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client, type ApiBody } from '../client';
 
-export type DeleteAccountBody = {
-  password: string;
-  twoFactorCode?: string | null;
-};
+export type DeleteAccountBody = ApiBody<'/profile/deleteaccount', 'post'>;
 
 const deleteAccountQuery = async (body: DeleteAccountBody) => {
-  const res = await api
-    .post('api/v2/profile/deleteaccount', { json: body })
-    .json<ApiResponse<Result[]>>();
+  const res = await client.post('/profile/deleteaccount', { json: body });
   return res.results[0].message;
 };
 

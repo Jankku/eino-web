@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const deleteUserQuery = async (id: string) => {
-  const res = await api.delete(`api/v2/admin/users/${id}`).json<ApiResponse<Result[]>>();
+  const res = await client.delete('/admin/users/{userId}', { path: { userId: id } });
   return res.results[0].message;
 };
 

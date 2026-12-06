@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import SmallSelect from './SmallSelect';
 
 type SortSelectProps = {
-  fieldOptions: { name: string; value: string }[];
+  fieldOptions: readonly { name: string; value: string }[];
   onChange: (params: { sort: string; order: string }) => void;
 };
 

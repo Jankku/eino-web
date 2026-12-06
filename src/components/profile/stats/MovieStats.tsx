@@ -13,7 +13,7 @@ import { useToggle } from '@uidotdev/usehooks';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 import { formatWatchTime } from '../../../utils/profileUtil';
 
-const statuses = ['completed', 'watching', 'on-hold', 'dropped', 'planned'];
+const statuses = ['completed', 'watching', 'on-hold', 'dropped', 'planned'] as const;
 
 type MovieStatsProps = {
   stats: Profile['stats']['movie'];

@@ -1,12 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { MovieWithId } from '../../models/movie';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 const searchMoviesQuery = async (query: string, signal: AbortSignal) => {
-  const res = await api
-    .get(`api/v2/list/movies/search`, { searchParams: { query }, signal })
-    .json<ApiResponse<MovieWithId[]>>();
+  const res = await client.get('/list/movies/search', { query: { query }, signal });
   return res.results;
 };
 

@@ -1,6 +1,9 @@
+import type { ApiQuery } from '../data/client';
 import { movieStatus } from './movieStatus';
 
-export const movieSortStatuses = [{ value: 'all', name: 'All' }, ...movieStatus];
+export type MovieSortField = NonNullable<ApiQuery<'/list/movies/all'>['sort']>;
+
+export const movieSortStatuses = [{ value: 'all', name: 'All' }, ...movieStatus] as const;
 
 export const movieSortFields = [
   { name: 'Title', value: 'title' },
@@ -14,4 +17,4 @@ export const movieSortFields = [
   { name: 'Start Date', value: 'start_date' },
   { name: 'End Date', value: 'end_date' },
   { name: 'Created', value: 'created_on' },
-];
+] as const satisfies readonly { name: string; value: MovieSortField }[];

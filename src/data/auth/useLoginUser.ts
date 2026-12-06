@@ -1,11 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
+import { client } from '../client';
 import { Credentials } from './auth.schema';
 
 const loginUserQuery = async (credentials: Credentials) => {
-  return await api
-    .post('api/v2/auth/login', { json: credentials })
-    .json<{ accessToken: string; refreshToken: string }>();
+  return await client.post('/auth/login', { json: credentials });
 };
 
 export const useLoginUser = () =>

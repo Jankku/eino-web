@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
+import { client } from '../client';
 import { Book } from '../../models/book';
-import { ApiResponse, Result } from '../types';
 
 const addBookQuery = async (book: Book) => {
-  return await api.post('api/v2/list/books/add', { json: book }).json<ApiResponse<Result[]>>();
+  return await client.post('/list/books/add', { json: book });
 };
 
 export const useAddBook = () => {

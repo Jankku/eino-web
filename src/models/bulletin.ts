@@ -1,32 +1,33 @@
 import { DateTime, Duration } from 'luxon';
 import { z } from 'zod';
+import type { Schemas } from '../data/client';
+import { listingAll } from '../utils/enumUtil';
+import { apiEnum } from '../utils/zodUtil';
 
-export type DbBulletin = {
-  id: string;
-  title: string;
-  message: string | null;
-  name: string | null;
-  type: BulletinType;
-  visibility: BulletinVisibility;
-  condition: BulletinCondition | null;
-  start_date: string;
-  end_date: string;
-  created_on: string;
-  updated_on: string;
-};
+export type DbBulletin = Schemas['Bulletin'];
 
-export const bulletinTypes = ['success', 'info', 'warning', 'error'] as const;
-export type BulletinType = (typeof bulletinTypes)[number];
+export type BulletinType = DbBulletin['type'];
+export const bulletinTypes = [
+  'success',
+  'info',
+  'warning',
+  'error',
+] as const satisfies readonly BulletinType[];
 
-export const bulletinVisibilities = ['public', 'authenticated', 'user', 'condition'] as const;
-export type BulletinVisibility = (typeof bulletinVisibilities)[number];
+export type BulletinVisibility = DbBulletin['visibility'];
+export const bulletinVisibilities = [
+  'public',
+  'authenticated',
+  'user',
+  'condition',
+] as const satisfies readonly BulletinVisibility[];
 
-export const bulletinConditions = [
+export type BulletinCondition = NonNullable<DbBulletin['condition']>;
+export const bulletinConditions = listingAll<BulletinCondition>()([
   '2fa_not_enabled',
   'email_not_verified',
   'account_anniversary',
-] as const;
-export type BulletinCondition = (typeof bulletinConditions)[number];
+]);
 
 export const bulletinSchema = z.object({
   title: z.string().min(1),
@@ -34,7 +35,7 @@ export const bulletinSchema = z.object({
   name: z.string().nullish(),
   type: z.enum(bulletinTypes),
   visibility: z.enum(bulletinVisibilities),
-  condition: z.string().nullish(),
+  condition: apiEnum<BulletinCondition>().nullish(),
   start_date: z.string(),
   end_date: z.string(),
 });

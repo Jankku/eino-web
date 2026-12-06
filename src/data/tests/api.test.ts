@@ -54,7 +54,10 @@ describe('api auth interceptor', () => {
   it('throws an HTTPError with parsed data for non-token 403 errors', async () => {
     fetchMock.mockResolvedValue(apiError(403, 'forbidden', 'Forbidden'));
 
-    const error = await api.get('api/v2/admin/users').json().catch((e: unknown) => e);
+    const error = await api
+      .get('api/v2/admin/users')
+      .json()
+      .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(HTTPError);
     expect(parseError(error)).toEqual([{ name: 'forbidden', message: 'Forbidden' }]);

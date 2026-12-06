@@ -1,12 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse } from '../types';
-import { BookWithId } from '../../models/book';
+import { client } from '../client';
 
 const searchBooksQuery = async (query: string, signal: AbortSignal) => {
-  const res = await api
-    .get(`api/v2/list/books/search`, { searchParams: { query }, signal })
-    .json<ApiResponse<BookWithId[]>>();
+  const res = await client.get('/list/books/search', { query: { query }, signal });
   return res.results;
 };
 

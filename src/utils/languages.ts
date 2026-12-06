@@ -1,3 +1,7 @@
+import type { Schemas } from '../data/client';
+import { listingAll } from './enumUtil';
+
+export type LanguageCode = Schemas['LanguageCode'];
 export type Language = (typeof languages)[number];
 
 export const languageCodeToName = (code: string | null) =>
@@ -27,7 +31,6 @@ export const languages = [
   { code: 'eu', englishName: 'Basque', nativeName: 'euskara, euskera' },
   { code: 'be', englishName: 'Belarusian', nativeName: 'Беларуская' },
   { code: 'bn', englishName: 'Bengali', nativeName: 'বাংলা' },
-  { code: 'bh', englishName: 'Bihari', nativeName: 'भोजपुरी' },
   { code: 'bi', englishName: 'Bislama', nativeName: 'Bislama' },
   { code: 'bs', englishName: 'Bosnian', nativeName: 'bosanski jezik' },
   { code: 'br', englishName: 'Breton', nativeName: 'brezhoneg' },
@@ -47,6 +50,7 @@ export const languages = [
   { code: 'da', englishName: 'Danish', nativeName: 'dansk' },
   { code: 'dv', englishName: 'Divehi; Dhivehi; Maldivian;', nativeName: 'ދިވެހި' },
   { code: 'nl', englishName: 'Dutch', nativeName: 'Nederlands, Vlaams' },
+  { code: 'dz', englishName: 'Dzongkha', nativeName: 'རྫོང་ཁ' },
   { code: 'en', englishName: 'English', nativeName: 'English' },
   { code: 'eo', englishName: 'Esperanto', nativeName: 'Esperanto' },
   { code: 'et', englishName: 'Estonian', nativeName: 'eesti, eesti keel' },
@@ -202,4 +206,8 @@ export const languages = [
   { code: 'yi', englishName: 'Yiddish', nativeName: 'ייִדיש' },
   { code: 'yo', englishName: 'Yoruba', nativeName: 'Yorùbá' },
   { code: 'za', englishName: 'Zhuang, Chuang', nativeName: 'Saɯ cueŋƅ, Saw cuengh' },
-];
+  { code: 'zu', englishName: 'Zulu', nativeName: 'isiZulu' },
+] satisfies { code: LanguageCode; englishName: string; nativeName: string }[];
+
+// Fails to compile when the API accepts a language code that `languages` lacks.
+export const languageCodes = listingAll<LanguageCode>()(languages.map((l) => l.code));

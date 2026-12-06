@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client, type ApiBody } from '../client';
 
-export type UpdateEmailBody = { email: string | null; twoFactorCode: string | null };
+export type UpdateEmailBody = ApiBody<'/email/update', 'post'>;
 
 const updateEmailQuery = async (body: UpdateEmailBody) => {
-  return await api.post('api/v2/email/update', { json: body }).json<ApiResponse<Result[]>>();
+  return await client.post('/email/update', { json: body });
 };
 
 export const useUpdateEmail = () => {

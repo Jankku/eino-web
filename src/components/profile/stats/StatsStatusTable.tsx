@@ -1,16 +1,18 @@
 import { Table, TableBody, TableCell, TableHead, TableRow, Typography, Stack } from '@mui/material';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 import { statusColors } from '../../../utils/profileUtil';
-import { Profile } from '../../../data/profile/profile.types';
 
 const formatter = new Intl.NumberFormat();
 
-type StatsStatusTableProps = {
-  stats: Profile['stats']['book'] | Profile['stats']['movie'];
-  statuses: string[];
+type StatsStatusTableProps<Status extends string> = {
+  stats: { count: Record<Status | 'all', number> };
+  statuses: readonly Status[];
 };
 
-export function StatsStatusTable({ stats, statuses }: StatsStatusTableProps) {
+export function StatsStatusTable<Status extends string>({
+  stats,
+  statuses,
+}: StatsStatusTableProps<Status>) {
   const isMobile = useIsMobile();
 
   const cellAlign = isMobile ? 'right' : undefined;

@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
+import { client } from '../client';
 import { Movie } from '../../models/movie';
-import { ApiResponse, Result } from '../types';
 
 const addMovieQuery = async (movie: Movie) => {
-  return await api.post('api/v2/list/movies/add', { json: movie }).json<ApiResponse<Result[]>>();
+  return await client.post('/list/movies/add', { json: movie });
 };
 
 export const useAddMovie = () => {

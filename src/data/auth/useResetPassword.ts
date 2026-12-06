@@ -1,18 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client, type ApiBody } from '../client';
 
-export type ResetPasswordBody = {
-  email: string;
-  newPassword: string;
-  otp: string;
-  twoFactorCode?: string | null;
-};
+export type ResetPasswordBody = ApiBody<'/auth/password/reset', 'post'>;
 
 const resetPasswordQuery = async (body: ResetPasswordBody) => {
-  const res = await api
-    .post('api/v2/auth/password/reset', { json: body })
-    .json<ApiResponse<Result[]>>();
+  const res = await client.post('/auth/password/reset', { json: body });
   return res.results[0].message;
 };
 

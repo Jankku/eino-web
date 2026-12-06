@@ -6,7 +6,7 @@ import { api } from '../api';
 import { getBooksQuery, useBooksSuspense } from '../books/useBooksSuspense';
 import { getMoviesQuery, useMoviesSuspense } from '../movies/useMoviesSuspense';
 
-vi.mock('../api', () => ({ api: { get: vi.fn() } }));
+vi.mock('../api', () => ({ api: vi.fn() }));
 
 afterEach(() => vi.clearAllMocks());
 
@@ -23,20 +23,17 @@ describe.each([
       results: [{ title: 'Page two item' }],
       pagination: { page: 2, pageSize: 25, total: 22, totalPages: 2 },
     };
-    vi.mocked(api.get).mockImplementation(
+    vi.mocked(api).mockImplementation(
       (path, options) =>
-        ({
-          json: () =>
-            Promise.resolve(
-              String(path).endsWith('/count')
-                ? { all: 46, completed: 25 }
-                : options?.searchParams &&
-                    typeof options.searchParams === 'object' &&
-                    'page' in options.searchParams
-                  ? pageResponse
-                  : { results: completeList },
-            ),
-        }) as ReturnType<typeof api.get>,
+        Response.json(
+          String(path).endsWith('/count')
+            ? { all: 46, completed: 25 }
+            : options?.searchParams &&
+                typeof options.searchParams === 'object' &&
+                'page' in options.searchParams
+              ? pageResponse
+              : { results: completeList },
+        ) as unknown as ReturnType<typeof api>,
     );
     function Wrapper({ children }: { children: React.ReactNode }) {
       return (
@@ -62,7 +59,9 @@ describe.each([
     expect(result.current.pagination).toEqual(pageResponse.pagination);
     expect(result.current.countByStatus.all).toBe(46);
     expect(queryClient.getQueryData(fullKey)).toEqual(completeList);
-    expect(api.get).toHaveBeenCalledWith(`api/v2/list/${kind}/all`, {
+    expect(api).toHaveBeenCalledWith(`api/v2/list/${kind}/all`, {
+      method: 'get',
+      parseJson: expect.any(Function),
       searchParams: {
         page: 2,
         pageSize: 25,
@@ -72,8 +71,10 @@ describe.each([
       },
     });
     await expect(getFullList({ status: 'all' })).resolves.toEqual(completeList);
-    expect(api.get).toHaveBeenLastCalledWith(`api/v2/list/${kind}/all`, {
-      searchParams: { sort: 'title', order: 'ascending', filter: '' },
+    expect(api).toHaveBeenLastCalledWith(`api/v2/list/${kind}/all`, {
+      method: 'get',
+      parseJson: expect.any(Function),
+      searchParams: { sort: 'title', order: 'ascending' },
     });
     unmount();
     queryClient.clear();

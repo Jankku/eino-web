@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
-import { ApiResponse, Result } from '../types';
+import { client } from '../client';
 
 const verifyEmailQuery = async (otp: string) => {
-  return await api.post('api/v2/email/verify', { json: { otp } }).json<ApiResponse<Result[]>>();
+  return await client.post('/email/verify', { json: { otp } });
 };
 
 export const useVerifyEmail = () => {

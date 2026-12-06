@@ -1,10 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { api } from '../api';
-import { BookWithId } from '../../models/book';
-import { ApiResponse } from '../types';
+import { client } from '../client';
 
 export const getBookDetailQuery = async (bookId: string) => {
-  const res = await api.get(`api/v2/list/books/book/${bookId}`).json<ApiResponse<BookWithId[]>>();
+  const res = await client.get('/list/books/book/{bookId}', { path: { bookId } });
   return res.results[0];
 };
 

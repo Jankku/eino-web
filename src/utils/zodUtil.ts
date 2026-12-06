@@ -41,6 +41,14 @@ export const zodFields = {
   optionalDate: z.iso.datetime({ offset: true }).nullable(),
 };
 
+/**
+ * A value of an API enum, checked only to be a string. For values that come from the server: one the
+ * backend added before the generated types were updated passes through instead of failing the parse.
+ * The backend still validates it on write.
+ */
+export const apiEnum = <T extends string>() =>
+  z.custom<T>((value) => typeof value === 'string', 'Expected a string');
+
 export const errorSchema = z.object({
   errors: z.array(
     z.object({
