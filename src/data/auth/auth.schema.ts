@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../../zod';
 import { zodFields } from '../../utils/zodUtil';
 
 export const credentialsSchema = z.object({

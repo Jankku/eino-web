@@ -1,4 +1,3 @@
-import './zodConfig.ts';
 import { StrictMode } from 'react';
 import './css/index.css';
 import { createRoot } from 'react-dom/client';

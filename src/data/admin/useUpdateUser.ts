@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { client } from '../client';
 import { zodFields } from '../../utils/zodUtil';
-import { z } from 'zod';
+import { z } from '../../zod';
 
 export const updateUserSchema = z.object({
   user_id: z.uuid(),

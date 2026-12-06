@@ -7,7 +7,7 @@ import TextField from '../../components/form/TextField';
 import { useState } from 'react';
 import { useSendEmailConfirmation } from '../../data/profile/useSendEmailConfirmation';
 import ErrorMessage from '../../components/authentication/ErrorMessage';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { useVerifyEmail } from '../../data/profile/useVerifyEmail';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 import Head from '../../components/common/Head';

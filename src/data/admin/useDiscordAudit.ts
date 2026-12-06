@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { client, type ApiBody, type Schemas } from '../client';
 import { apiEnum } from '../../utils/zodUtil';
 

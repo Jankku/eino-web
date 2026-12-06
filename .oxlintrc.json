@@ -139,9 +139,26 @@
     "react-hooks-js/config": "error",
     "react-hooks-js/gating": "error",
     "unicorn/no-useless-spread": "allow",
-    "unicorn/require-post-message-target-origin": "allow"
+    "unicorn/require-post-message-target-origin": "allow",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "zod",
+            "message": "Import from src/zod.ts, which configures zod before use."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
+    {
+      "files": ["src/zod.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
     {
       "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       "rules": {

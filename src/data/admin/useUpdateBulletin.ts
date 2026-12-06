@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { client } from '../client';
 import { bulletinSchema } from '../../models/bulletin';
-import { z } from 'zod';
+import { z } from '../../zod';
 
 export const updateBulletinSchema = bulletinSchema.extend({ id: z.string() });
 

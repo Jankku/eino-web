@@ -1,5 +1,5 @@
 import { isHTTPError } from 'ky';
-import { z } from 'zod';
+import { z } from '../zod';
 
 export const zodFields = {
   username: z

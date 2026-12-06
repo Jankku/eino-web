@@ -11,7 +11,7 @@ import CoverDialog from './CoverDialog';
 import { formatBookSearchQuery } from '../../utils/imageQueryUtil';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { z } from '../../zod';
 
 export const getInitialBookFormValues = (initialValues?: Partial<Book>) =>
   bookSchema.parse({

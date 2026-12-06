@@ -1,5 +1,5 @@
 import { DateTime, Duration } from 'luxon';
-import { z } from 'zod';
+import { z } from '../zod';
 import type { Schemas } from '../data/client';
 import { listingAll } from '../utils/enumUtil';
 import { apiEnum } from '../utils/zodUtil';

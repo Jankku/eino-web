@@ -1,7 +1,7 @@
 import DialogFooter, { DialogPrimaryButton } from '../common/DialogFooter';
 import { Box, Button, CircularProgress, DialogContent, Stack, Typography } from '@mui/material';
 import BaseDialog from '../common/BaseDialog';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseError, zodFields } from '../../utils/zodUtil';

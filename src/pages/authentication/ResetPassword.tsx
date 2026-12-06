@@ -5,7 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import TextField from '../../components/form/TextField';
 import { parseError, zodFields } from '../../utils/zodUtil';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 import { ResetPasswordBody, useResetPassword } from '../../data/auth/useResetPassword';
 import PasswordField from '../../components/form/PasswordField';

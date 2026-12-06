@@ -7,7 +7,7 @@ import { createJsonBlob, generateExportFileName } from '../../utils/exportUtil';
 import PasswordField from '../form/PasswordField';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { parseError, zodFields } from '../../utils/zodUtil';
 import ErrorMessage from '../authentication/ErrorMessage';
 import { ProfileExport } from '../../data/profile/profile.types';

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import BaseDialog from '../common/BaseDialog';
 import { DeleteAccountBody, useDeleteAccount } from '../../data/profile/useDeleteAccount';
 import PasswordField from '../form/PasswordField';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseError, zodFields } from '../../utils/zodUtil';

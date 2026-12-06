@@ -1,6 +1,4 @@
 import ky, { isHTTPError } from 'ky';
-import { z } from 'zod';
-import { errorSchema } from '../utils/zodUtil.ts';
 import {
   clearTokens,
   getAccessToken,
@@ -60,18 +58,21 @@ export const api = ky.create({
   },
 });
 
+// Checked by hand rather than with zod: this module is on the startup path, and zod would add
+// ~90 kB to the entry chunk.
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
 async function getErrorName(response: Response) {
   try {
-    const parsed = errorSchema.safeParse(await response.json());
-    return parsed.success ? parsed.data.errors[0]?.name : undefined;
+    const body: unknown = await response.json();
+    const errors = isRecord(body) ? body.errors : undefined;
+    const first: unknown = Array.isArray(errors) ? errors[0] : undefined;
+    return isRecord(first) && typeof first.name === 'string' ? first.name : undefined;
   } catch {
     return undefined;
   }
 }
-
-const refreshTokenResponseSchema = z.object({
-  accessToken: z.string(),
-});
 
 // Without hooks, so a failed refresh can't recurse into the interceptor.
 const authApi = ky.create({ prefix: import.meta.env.VITE_BASE_URL });
@@ -96,10 +97,11 @@ async function fetchNewToken() {
     return null;
   }
   try {
-    const response = await authApi
+    const response: unknown = await authApi
       .post('api/v2/auth/refreshtoken', { json: { refreshToken } })
       .json();
-    const { accessToken } = refreshTokenResponseSchema.parse(response);
+    const accessToken = isRecord(response) ? response.accessToken : undefined;
+    if (typeof accessToken !== 'string') throw new Error('Invalid refresh token response');
     setAccessToken(accessToken);
     return accessToken;
   } catch (error) {

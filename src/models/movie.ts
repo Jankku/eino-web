@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { z } from 'zod';
+import { z } from '../zod';
 import type { Schemas } from '../data/client';
 import { movieStatus } from './movieStatus';
 

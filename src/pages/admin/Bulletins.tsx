@@ -19,7 +19,7 @@ import CreateBulletinDialog from '../../components/admin/CreateBulletinDialog';
 import { useToggle } from '@uidotdev/usehooks';
 import { useState } from 'react';
 import DeleteBulletinDialog from '../../components/admin/DeleteBulletinDialog';
-import { ZodError } from 'zod';
+import { ZodError } from '../../zod';
 import { bulletinConditions, bulletinVisibilities, DbBulletin } from '../../models/bulletin';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 import { updateBulletinSchema, useUpdateBulletin } from '../../data/admin/useUpdateBulletin';

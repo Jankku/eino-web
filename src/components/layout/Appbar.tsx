@@ -8,12 +8,16 @@ import {
   Stack,
   Box,
 } from '@mui/material';
+import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'react-router';
+import { ErrorBoundary } from 'react-error-boundary';
 import MenuIcon from '@mui/icons-material/Menu';
 import WbSunnyRounded from '@mui/icons-material/WbSunnyRounded';
 import Brightness2Icon from '@mui/icons-material/Brightness2';
-import BookSearch from '../books/BookSearch';
-import MovieSearch from '../movies/MovieSearch';
+
+// Lazy, as Autocomplete and TextField are a large part of MUI and only the list pages search.
+const BookSearch = lazy(() => import('../books/BookSearch'));
+const MovieSearch = lazy(() => import('../movies/MovieSearch'));
 
 type AppbarProps = {
   drawerWidth: number;
@@ -100,8 +104,17 @@ export default function Appbar({ drawerWidth, drawerOpen, toggleDrawer }: Appbar
               }}
             >
               <Box sx={{ minWidth: 0, flexGrow: 1, maxWidth: '25em' }}>
-                {isBookPath ? <BookSearch /> : null}
-                {isMoviePath ? <MovieSearch /> : null}
+                {/* Outside any page boundary, so a failed chunk load hides the search instead of
+                    taking down the whole app. */}
+                <ErrorBoundary fallback={null}>
+                  {/* Reserves the small TextField's height so the app bar doesn't jump. */}
+                  <Suspense
+                    fallback={isBookPath || isMoviePath ? <Box sx={{ height: 40 }} /> : null}
+                  >
+                    {isBookPath ? <BookSearch /> : null}
+                    {isMoviePath ? <MovieSearch /> : null}
+                  </Suspense>
+                </ErrorBoundary>
               </Box>
               <Box>
                 <Tooltip arrow title={`${isDark ? 'Light' : 'Dark'} theme`} enterTouchDelay={500}>

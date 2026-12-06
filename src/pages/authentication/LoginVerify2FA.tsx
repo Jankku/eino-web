@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import TextField from '../../components/form/TextField';
 import { parseError, zodFields } from '../../utils/zodUtil';
 import { credentialsSchema } from '../../data/auth/auth.schema';
-import { z } from 'zod';
+import { z } from '../../zod';
 import { useToken } from '../../hooks/useToken';
 import { getLoginRedirect } from '../../hooks/useRedirect';
 import Head from '../../components/common/Head';
