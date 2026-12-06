@@ -17,7 +17,7 @@
     "format": "oxfmt ./src",
     "format:check": "oxfmt --check ./src",
     "prepare": "husky",
-    "gen:api": "openapi-typescript ${OPENAPI_URL:-https://eino.jankku.fi/api/v2/docs.json} --array-length -o src/data/schema.d.ts && oxfmt src/data/schema.d.ts"
+    "gen:api": "node --env-file-if-exists=.env -e \"require('node:child_process').execFileSync('openapi-typescript', [process.env.OPENAPI_URL || 'https://eino.jankku.fi/api/v2/docs.json', '--array-length', '-o', 'src/data/schema.d.ts'], { stdio: 'inherit' })\" && oxfmt src/data/schema.d.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
