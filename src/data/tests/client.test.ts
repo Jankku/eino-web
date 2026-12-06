@@ -4,12 +4,14 @@ import { client, type Schemas } from '../client';
 
 vi.mock('../api', () => ({ api: vi.fn() }));
 
+/** Mimics ky's response promise, whose `.json()` reads the body through the `parseJson` option. */
 const mockResponse = (body: unknown, status = 200) =>
-  vi
-    .mocked(api)
-    .mockResolvedValue(
-      new Response(status === 204 ? null : JSON.stringify(body), { status }) as never,
-    );
+  vi.mocked(api).mockImplementation((_url, options) => {
+    const response = new Response(status === 204 ? null : JSON.stringify(body), { status });
+    return Object.assign(Promise.resolve(response), {
+      json: async () => options!.parseJson!(await response.text(), {} as never),
+    }) as never;
+  });
 
 describe('client', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -20,6 +22,7 @@ describe('client', () => {
       query: { page: 2, pageSize: 25, filter: '', sort: undefined },
     });
     expect(api).toHaveBeenCalledWith('api/v2/list/books/all', {
+      parseJson: expect.any(Function),
       method: 'get',
       searchParams: { page: 2, pageSize: 25 },
     });
@@ -30,6 +33,7 @@ describe('client', () => {
     const json = { visible: true } as never;
     await client.put('/admin/bulletins/{bulletinId}', { path: { bulletinId: 'a/b' }, json });
     expect(api).toHaveBeenCalledWith('api/v2/admin/bulletins/a%2Fb', {
+      parseJson: expect.any(Function),
       method: 'put',
       json,
       searchParams: undefined,

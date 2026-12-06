@@ -1,6 +1,8 @@
 import { DateTime, Duration } from 'luxon';
 import { z } from 'zod';
 import type { Schemas } from '../data/client';
+import { listingAll } from '../utils/enumUtil';
+import { apiEnum } from '../utils/zodUtil';
 
 export type DbBulletin = Schemas['Bulletin'];
 
@@ -21,11 +23,11 @@ export const bulletinVisibilities = [
 ] as const satisfies readonly BulletinVisibility[];
 
 export type BulletinCondition = NonNullable<DbBulletin['condition']>;
-export const bulletinConditions = [
+export const bulletinConditions = listingAll<BulletinCondition>()([
   '2fa_not_enabled',
   'email_not_verified',
   'account_anniversary',
-] as const satisfies readonly BulletinCondition[];
+]);
 
 export const bulletinSchema = z.object({
   title: z.string().min(1),
@@ -33,7 +35,7 @@ export const bulletinSchema = z.object({
   name: z.string().nullish(),
   type: z.enum(bulletinTypes),
   visibility: z.enum(bulletinVisibilities),
-  condition: z.enum(bulletinConditions).nullish(),
+  condition: apiEnum<BulletinCondition>().nullish(),
   start_date: z.string(),
   end_date: z.string(),
 });

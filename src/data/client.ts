@@ -85,7 +85,10 @@ function toSearchParams(query?: Record<string, unknown>) {
   ) as Record<string, string | number | boolean>;
 }
 
-async function request(
+/** Parses an empty body (e.g. a 204) to undefined instead of throwing. */
+const parseJson = (text: string): unknown => (text === '' ? undefined : JSON.parse(text));
+
+function request(
   method: Method,
   path: string,
   options: {
@@ -95,13 +98,14 @@ async function request(
   } & Omit<Options, 'json' | 'searchParams' | 'method' | 'prefix'> = {},
 ) {
   const { path: pathParams, query, ...rest } = options;
-  const response = await api(buildUrl(path, pathParams), {
+  // ky's .json() sends `Accept: application/json` and applies the timeout to reading the body too,
+  // not just to receiving the headers.
+  return api(buildUrl(path, pathParams), {
+    parseJson,
     ...rest,
     method,
     searchParams: toSearchParams(query),
-  });
-  if (response.status === 204) return undefined;
-  return response.json();
+  }).json();
 }
 
 function method<M extends Method>(m: M) {

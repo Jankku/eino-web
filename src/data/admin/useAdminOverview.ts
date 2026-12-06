@@ -11,6 +11,11 @@ export const useAdminOverview = (period: OverviewPeriod) =>
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
       const response = await client.get('/admin/overview', { query: period, signal });
+      // The generated types only exist at compile time. Fail the query on an unexpected body so the
+      // page shows its error state instead of crashing.
+      if (response.results.length !== 1 || !response.results[0]?.security_events) {
+        throw new Error('Invalid overview response');
+      }
       return response.results[0];
     },
   });

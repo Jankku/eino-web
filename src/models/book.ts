@@ -1,7 +1,8 @@
 import { DateTime } from 'luxon';
 import { z } from 'zod';
 import type { Schemas } from '../data/client';
-import { languageCodes } from '../utils/languages';
+import type { LanguageCode } from '../utils/languages';
+import { apiEnum } from '../utils/zodUtil';
 import { bookStatus } from './bookStatus';
 
 export const bookSchema = z.object({
@@ -15,8 +16,7 @@ export const bookSchema = z.object({
   status: z.enum(bookStatus.map((s) => s.value)),
   score: z.coerce.number().nonnegative().max(10).default(0),
   note: z.string().nullish().default(''),
-  language_code: z
-    .union([z.enum(languageCodes), z.literal('')])
+  language_code: apiEnum<LanguageCode | ''>()
     .nullish()
     .default(null)
     .transform((v) => v || null),
@@ -27,6 +27,17 @@ export const bookSchema = z.object({
 export type Book = z.infer<typeof bookSchema>;
 export type BookLookup = Schemas['BookLookupList']['results'][number];
 export type BookWithId = Schemas['Book'];
+
+/**
+ * Form values for a saved book. The API returns null dates for some books but requires both on
+ * update, so a missing date falls back to the other one, then to when the book was added.
+ */
+export const toBookFormValues = (book: BookWithId): Book =>
+  bookSchema.parse({
+    ...book,
+    start_date: book.start_date ?? book.end_date ?? book.created_on,
+    end_date: book.end_date ?? book.start_date ?? book.created_on,
+  });
 
 export const getNewBookValues = (
   book: Book,

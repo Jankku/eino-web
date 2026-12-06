@@ -19,10 +19,12 @@ import CreateBulletinDialog from '../../components/admin/CreateBulletinDialog';
 import { useToggle } from '@uidotdev/usehooks';
 import { useState } from 'react';
 import DeleteBulletinDialog from '../../components/admin/DeleteBulletinDialog';
-import { bulletinVisibilities, DbBulletin } from '../../models/bulletin';
+import { ZodError } from 'zod';
+import { bulletinConditions, bulletinVisibilities, DbBulletin } from '../../models/bulletin';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 import { updateBulletinSchema, useUpdateBulletin } from '../../data/admin/useUpdateBulletin';
 import { parseError } from '../../utils/zodUtil';
+import { underscoreToSpace } from '../../utils/stringUtil';
 
 const handleRowEditStop: GridEventListener<'rowEditStop'> = (params, event) => {
   if (params.reason === GridRowEditStopReasons.rowFocusOut) {
@@ -80,7 +82,10 @@ export default function Bulletins() {
     return oldRow;
   };
 
-  const processRowUpdateError = (error: Error) => showErrorSnackbar(error.message);
+  const processRowUpdateError = (error: Error) => {
+    const issue = error instanceof ZodError ? error.issues[0] : undefined;
+    showErrorSnackbar(issue ? `Invalid ${issue.path.join('.')}: ${issue.message}` : error.message);
+  };
 
   const handleRowModesModelChange = (newRowModesModel: GridRowModesModel) => {
     setRowModesModel(newRowModesModel);
@@ -139,7 +144,12 @@ export default function Bulletins() {
       editable: true,
       hideSortIcons: true,
       headerName: 'Condition',
-      minWidth: 100,
+      minWidth: 160,
+      type: 'singleSelect',
+      valueOptions: bulletinConditions.map((condition) => ({
+        value: condition,
+        label: capitalize(underscoreToSpace(condition)),
+      })),
     },
     {
       field: 'start_date',

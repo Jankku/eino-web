@@ -61,6 +61,7 @@ describe.each([
     expect(queryClient.getQueryData(fullKey)).toEqual(completeList);
     expect(api).toHaveBeenCalledWith(`api/v2/list/${kind}/all`, {
       method: 'get',
+      parseJson: expect.any(Function),
       searchParams: {
         page: 2,
         pageSize: 25,
@@ -72,6 +73,7 @@ describe.each([
     await expect(getFullList({ status: 'all' })).resolves.toEqual(completeList);
     expect(api).toHaveBeenLastCalledWith(`api/v2/list/${kind}/all`, {
       method: 'get',
+      parseJson: expect.any(Function),
       searchParams: { sort: 'title', order: 'ascending' },
     });
     unmount();

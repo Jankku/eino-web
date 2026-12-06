@@ -16,7 +16,7 @@ import { useToggle } from '@uidotdev/usehooks';
 import DoneIcon from '@mui/icons-material/Done';
 import CompleteDialog from '../../components/common/CompleteDialog';
 import { useUpdateBook } from '../../data/books/useUpdateBook';
-import { bookSchema } from '../../models/book';
+import { bookSchema, toBookFormValues } from '../../models/book';
 import { languageCodeToName } from '../../utils/languages';
 import ScoreChip from '../../components/common/ScoreChip';
 import StatusChip from '../../components/common/StatusChip';
@@ -54,8 +54,8 @@ export default function BookDetail() {
   const formattedStatus = capitalize(data.status);
 
   const statusChipText =
-    isCompleted && end && readingTimeRelative
-      ? `${formattedStatus} ${endDateRelativeToNow} in ${readingTimeRelative}`
+    isCompleted && end
+      ? `${formattedStatus} ${endDateRelativeToNow}${readingTimeRelative ? ` in ${readingTimeRelative}` : ''}`
       : data.status === 'dropped' && end
         ? `${formattedStatus} ${endDateRelativeToNow}`
         : data.status === 'reading' && readingTimeRelative
@@ -96,7 +96,7 @@ export default function BookDetail() {
 
   const onComplete = (score: number) => {
     updateBook.mutate(
-      bookSchema.parse({ ...data, score, status: 'completed', end_date: DateTime.now().toISO() }),
+      toBookFormValues({ ...data, score, status: 'completed', end_date: DateTime.now().toISO() }),
       {
         onSuccess: () => {
           showSuccessSnackbar('Book marked as completed');

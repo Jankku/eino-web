@@ -25,6 +25,17 @@ export type Movie = z.infer<typeof movieSchema>;
 
 export type MovieWithId = Schemas['Movie'];
 
+/**
+ * Form values for a saved movie. The API returns null dates for some movies but requires both on
+ * update, so a missing date falls back to the other one, then to when the movie was added.
+ */
+export const toMovieFormValues = (movie: MovieWithId): Movie =>
+  movieSchema.parse({
+    ...movie,
+    start_date: movie.start_date ?? movie.end_date ?? movie.created_on,
+    end_date: movie.end_date ?? movie.start_date ?? movie.created_on,
+  });
+
 export const getNewMovieValues = (
   movie: Movie,
   dirtyFields: Partial<Record<keyof Movie, boolean>>,

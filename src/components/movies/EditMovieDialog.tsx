@@ -5,7 +5,7 @@ import { Button, CircularProgress, DialogContent, Typography, Stack } from '@mui
 import MovieForm from './MovieForm';
 import BaseDialog from '../common/BaseDialog';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
-import { movieSchema, getMovieDefaults, Movie } from '../../models/movie';
+import { movieSchema, getMovieDefaults, Movie, toMovieFormValues } from '../../models/movie';
 import { useUpdateMovie, useUpdateMovieFormData } from '../../data/movies/useUpdateMovie';
 import PosterDialog from './PosterDialog';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -23,7 +23,7 @@ export default function EditMovieDialog({ visible, closeDialog, movieId }: EditM
   const loadMovie = useUpdateMovieFormData(visible, movieId);
   const formMethods = useForm({
     defaultValues: getMovieDefaults(),
-    values: movieSchema.parse(loadMovie.data),
+    values: loadMovie.data && toMovieFormValues(loadMovie.data),
     resolver: zodResolver(movieSchema),
   });
   const { handleSubmit, setValue, reset: resetForm } = formMethods;

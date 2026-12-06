@@ -5,7 +5,7 @@ import { Button, CircularProgress, DialogContent, Typography, Stack } from '@mui
 import BookForm from './BookForm';
 import BaseDialog from '../common/BaseDialog';
 import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
-import { bookSchema, Book, getBookDefaults } from '../../models/book';
+import { bookSchema, Book, getBookDefaults, toBookFormValues } from '../../models/book';
 import { useUpdateBook, useUpdateBookFormData } from '../../data/books/useUpdateBook';
 import CoverDialog from './CoverDialog';
 import { formatBookSearchQuery } from '../../utils/imageQueryUtil';
@@ -24,7 +24,7 @@ export default function EditBookDialog({ visible, closeDialog, bookId }: EditBoo
   const loadBook = useUpdateBookFormData(visible, bookId);
   const formMethods = useForm({
     defaultValues: getBookDefaults(),
-    values: bookSchema.parse(loadBook.data),
+    values: loadBook.data && toBookFormValues(loadBook.data),
     resolver: zodResolver(bookSchema),
   });
   const { handleSubmit, setValue, reset: resetForm } = formMethods;
