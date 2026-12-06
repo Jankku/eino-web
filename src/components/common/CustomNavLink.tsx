@@ -45,6 +45,9 @@ export default function CustomNavLink({ item, isSmall, toggleDrawer }: CustomNav
               paddingY: isSmall ? 1.5 : 1.2,
               paddingX: isSmall ? 0 : 2,
               justifyContent: 'center',
+              // Text color swaps instantly on selection; animating only the background
+              // causes a flash of dark-on-dark text and muddy intermediate colors.
+              transition: 'none',
             },
             !isSmall ? { gap: 1 } : {},
             (theme) =>
