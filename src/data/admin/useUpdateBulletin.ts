@@ -5,7 +5,7 @@ import { z } from '../../zod';
 
 export const updateBulletinSchema = bulletinSchema.extend({ id: z.string() });
 
-export type UpdateBulletin = z.infer<typeof updateBulletinSchema>;
+type UpdateBulletin = z.infer<typeof updateBulletinSchema>;
 
 const updateBulletinQuery = async (bulletin: UpdateBulletin) => {
   const res = await client.put('/admin/bulletins/{bulletinId}', {

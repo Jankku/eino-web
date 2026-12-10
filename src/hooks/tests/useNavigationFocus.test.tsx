@@ -1,4 +1,3 @@
-import '@testing-library/jest-dom/vitest';
 import { StrictMode } from 'react';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';

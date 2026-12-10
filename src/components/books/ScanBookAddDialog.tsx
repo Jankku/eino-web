@@ -13,13 +13,13 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '../../zod';
 
-export const getInitialBookFormValues = (initialValues?: Partial<Book>) =>
+const getInitialBookFormValues = (initialValues?: Partial<Book>) =>
   bookSchema.parse({
     ...getBookDefaults(),
     ...initialValues,
   });
 
-export const mergePrefillWithTouchedFields = (
+const mergePrefillWithTouchedFields = (
   currentValues: Book,
   incomingValues: Book,
   touchedFields: Partial<Record<keyof Book, boolean>>,

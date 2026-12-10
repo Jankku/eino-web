@@ -49,7 +49,7 @@ export const zodFields = {
 export const apiEnum = <T extends string>() =>
   z.custom<T>((value) => typeof value === 'string', 'Expected a string');
 
-export const errorSchema = z.object({
+const errorSchema = z.object({
   errors: z.array(
     z.object({
       name: z.string(),

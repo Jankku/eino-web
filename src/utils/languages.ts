@@ -210,4 +210,4 @@ export const languages = [
 ] satisfies { code: LanguageCode; englishName: string; nativeName: string }[];
 
 // Fails to compile when the API accepts a language code that `languages` lacks.
-export const languageCodes = listingAll<LanguageCode>()(languages.map((l) => l.code));
+listingAll<LanguageCode>()(languages.map((l) => l.code));

@@ -13,7 +13,7 @@ export const updateUserSchema = z.object({
   totp_enabled_on: zodFields.optionalDate,
 });
 
-export type UpdateUser = z.infer<typeof updateUserSchema>;
+type UpdateUser = z.infer<typeof updateUserSchema>;
 
 const updateUserQuery = async (user: UpdateUser) => {
   const res = await client.put('/admin/users/{userId}', {

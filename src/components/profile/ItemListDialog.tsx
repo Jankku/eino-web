@@ -5,7 +5,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import BaseDialog from '../common/BaseDialog';
 import ListItem from '../common/ListItem';
 
-export type ItemListDialogItem = {
+type ItemListDialogItem = {
   id: string;
   to: string;
   title: string;

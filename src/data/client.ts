@@ -10,7 +10,7 @@ type SuccessCode = 200 | 201 | 204;
 type Operation<P extends keyof paths, M extends Method> = NonNullable<paths[P][M]>;
 
 /** Paths that support the given HTTP method. */
-export type PathsWithMethod<M extends Method> = {
+type PathsWithMethod<M extends Method> = {
   [P in keyof paths]: [NonNullable<paths[P][M]>] extends [never] ? never : P;
 }[keyof paths];
 
@@ -35,13 +35,13 @@ type QueryOption<O> = [QueryParams<O>] extends [never]
     : { query: WidenQuery<QueryParams<O>> };
 type JsonOption<O> = [RequestBody<O>] extends [never] ? { json?: never } : { json: RequestBody<O> };
 
-export type RequestOptions<O> = PathOption<O> &
+type RequestOptions<O> = PathOption<O> &
   QueryOption<O> &
   JsonOption<O> &
   Omit<Options, 'json' | 'searchParams' | 'method' | 'prefix'>;
 
 /** The JSON body of a successful (2xx) response. */
-export type ResponseBody<O> = O extends { responses: infer R }
+type ResponseBody<O> = O extends { responses: infer R }
   ? {
       [C in keyof R & SuccessCode]: R[C] extends { content: { 'application/json': infer J } }
         ? J

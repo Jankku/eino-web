@@ -20,7 +20,7 @@ const responseSchema = z.object({
   ]),
 }) satisfies z.ZodType<Schemas['DiscordAuditIntegration']>;
 
-export type DiscordAuditStatus = Schemas['DiscordAuditIntegration']['results'][0];
+type DiscordAuditStatus = Schemas['DiscordAuditIntegration']['results'][0];
 export type DiscordAuditSettings = Pick<DiscordAuditStatus, 'enabled' | 'actions'>;
 
 const queryKey = ['discord_audit'] as const;

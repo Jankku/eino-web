@@ -37,7 +37,7 @@ export default defineConfig(() => ({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFilesAfterEnv: ['./vitest.setup.ts'],
+    setupFiles: ['./vitest.setup.ts'],
     include: ['./src/**/*.test.*'],
   },
 }));

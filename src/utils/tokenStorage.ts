@@ -1,5 +1,5 @@
-export const ACCESS_TOKEN_KEY = 'accessToken';
-export const REFRESH_TOKEN_KEY = 'refreshToken';
+const ACCESS_TOKEN_KEY = 'accessToken';
+const REFRESH_TOKEN_KEY = 'refreshToken';
 
 // The native `storage` event only fires in other tabs, so dispatch it manually
 // to notify `useSyncExternalStore` subscribers in this tab.

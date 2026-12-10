@@ -2,10 +2,10 @@ import { faker } from '@faker-js/faker';
 
 export const capitalize = (string) => string[0].toUpperCase() + string.slice(1);
 
-export const generateBookStatus = (): string =>
+const generateBookStatus = (): string =>
   ['reading', 'completed', 'on-hold', 'dropped', 'planned'].at(Math.floor(Math.random() * 5))!;
 
-export const generateMovieStatus = (): string =>
+const generateMovieStatus = (): string =>
   ['watching', 'completed', 'on-hold', 'dropped', 'planned'].at(Math.floor(Math.random() * 5))!;
 
 const generateWords = () => {
@@ -28,19 +28,6 @@ export const generateFormBook = () => ({
   status: generateBookStatus(),
 });
 
-export const generateBook = (status?: string) => ({
-  title: generateWords(),
-  author: faker.person.fullName(),
-  publisher: generateWords(),
-  isbn: faker.lorem.word(10),
-  pages: faker.number.int({ min: 100, max: 1000 }),
-  year: faker.number.int({ min: 1900, max: 2100 }),
-  score: faker.number.int({ min: 0, max: 10 }),
-  status: status ?? generateBookStatus(),
-  start_date: faker.date.anytime(),
-  end_date: faker.date.anytime(),
-});
-
 export const generateFormMovie = () => ({
   title: generateWords(),
   studio: faker.person.fullName(),
@@ -50,17 +37,4 @@ export const generateFormMovie = () => ({
   year: faker.number.int({ min: 1900, max: 2100 }).toString(),
   score: faker.number.int({ min: 0, max: 10 }).toString(),
   status: generateMovieStatus(),
-});
-
-export const generateMovie = (status?: string) => ({
-  title: generateWords(),
-  studio: faker.person.fullName(),
-  director: faker.person.fullName(),
-  writer: faker.person.fullName(),
-  duration: faker.number.int({ min: 10, max: 500 }),
-  year: faker.number.int({ min: 1900, max: 2100 }),
-  score: faker.number.int({ min: 0, max: 10 }),
-  status: status ?? generateMovieStatus(),
-  start_date: faker.date.anytime(),
-  end_date: faker.date.anytime(),
 });

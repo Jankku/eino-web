@@ -1,7 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { client, type Schemas } from '../client';
-
-export type ShownBulletin = Schemas['ShownBulletinList']['results'][number];
+import { client } from '../client';
 
 const publicBulletinQuery = async () => {
   const res = await client.get('/bulletins/public');

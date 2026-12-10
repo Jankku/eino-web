@@ -1,7 +1,7 @@
 const ISBN_10_REGEX = /^\d{9}[\dX]$/;
 const ISBN_13_REGEX = /^(97[89])\d{10}$/;
 
-export const normalizeIsbnInput = (value: string) => value.replace(/[^0-9Xx]/g, '').toUpperCase();
+const normalizeIsbnInput = (value: string) => value.replace(/[^0-9Xx]/g, '').toUpperCase();
 
 const isValidIsbn10 = (value: string) => {
   if (!ISBN_10_REGEX.test(value)) {
