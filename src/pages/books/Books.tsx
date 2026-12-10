@@ -34,8 +34,7 @@ export default function Books() {
   // to keep the current list and detail mounted while the next results load.
   const listParams = { status, sort, order, filter, page, pageSize };
   const deferredListParams = useDeferredValue(listParams);
-  const { data, countByStatus, pagination, isFetching } = useBooksSuspense(deferredListParams);
-  const isLoading = isFetching || listParams !== deferredListParams;
+  const { data, countByStatus, pagination } = useBooksSuspense(deferredListParams);
   useRecoverPage(pagination);
   const isEmptyList = countByStatus.all === 0;
 
@@ -147,7 +146,6 @@ export default function Books() {
               <>
                 <ListPagination
                   pagination={pagination}
-                  loading={isLoading}
                   label="Books"
                   actions={<SortSelect fieldOptions={bookSortFields} onChange={onSort} />}
                 />

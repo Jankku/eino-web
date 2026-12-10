@@ -7,6 +7,7 @@ import Layout from './components/layout/Layout';
 import RequireAuth from './components/common/RequireAuth';
 import RequireAdmin from './components/common/RequireAdmin';
 import PageBoundary from './components/common/PageBoundary';
+import GlobalLoadingBar from './components/common/GlobalLoadingBar';
 import Logout from './pages/authentication/Logout';
 import Error404 from './components/errors/Error404';
 import RedirectAuthenticated from './components/common/RedirectAuthenticated';
@@ -82,6 +83,7 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <GlobalLoadingBar />
       <AppRoutes />
     </QueryClientProvider>
   );

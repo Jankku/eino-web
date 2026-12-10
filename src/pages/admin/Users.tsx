@@ -240,7 +240,7 @@ export default function Users() {
         <h1>Users</h1>
         <AdminTableFrame
           label="Users"
-          pagination={<ListPagination pagination={pagination} loading={isFetching} label="Users" />}
+          pagination={<ListPagination pagination={pagination} label="Users" />}
         >
           <DataGrid
             paginationMode="server"

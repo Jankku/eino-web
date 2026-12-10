@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Box, LinearProgress, IconButton, Stack, Typography } from '@mui/material';
+import { Box, IconButton, Stack, Typography } from '@mui/material';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Pagination } from '../../data/types';
 import { getPaginationUrl } from '../../utils/paginationUtil';
@@ -9,25 +8,12 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 type ListPaginationProps = {
   pagination: Pagination;
-  loading?: boolean;
   label?: string;
   actions?: React.ReactNode;
 };
 
-function PaginationProgress({ label }: { label: string }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setVisible(true), 300);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  return visible ? <LinearProgress aria-label={`Loading ${label.toLowerCase()}`} /> : null;
-}
-
 export default function ListPagination({
   pagination,
-  loading = false,
   label = 'List',
   actions,
 }: ListPaginationProps) {
@@ -44,7 +30,6 @@ export default function ListPagination({
 
   return (
     <Stack component="section" aria-label={`${label} pagination`} spacing={1} sx={{ my: 1 }}>
-      {loading ? <PaginationProgress label={label} /> : null}
       <Stack
         direction="row"
         sx={{

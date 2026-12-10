@@ -34,8 +34,7 @@ export default function Movies() {
   // to keep the current list and detail mounted while the next results load.
   const listParams = { status, sort, order, filter, page, pageSize };
   const deferredListParams = useDeferredValue(listParams);
-  const { data, countByStatus, pagination, isFetching } = useMoviesSuspense(deferredListParams);
-  const isLoading = isFetching || listParams !== deferredListParams;
+  const { data, countByStatus, pagination } = useMoviesSuspense(deferredListParams);
   useRecoverPage(pagination);
   const isEmptyList = countByStatus.all === 0;
 
@@ -157,7 +156,6 @@ export default function Movies() {
               <>
                 <ListPagination
                   pagination={pagination}
-                  loading={isLoading}
                   label="Movies"
                   actions={<SortSelect fieldOptions={movieSortFields} onChange={onSort} />}
                 />

@@ -102,7 +102,7 @@ export default function AuditLog() {
         <AdminTableFrame
           label="Audit log"
           pagination={
-            <ListPagination pagination={pagination} loading={isFetching} label="Audit log" />
+            <ListPagination pagination={pagination} label="Audit log" />
           }
         >
           <DataGrid

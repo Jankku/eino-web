@@ -212,7 +212,7 @@ export default function Bulletins() {
         <AdminTableFrame
           label="Bulletins"
           pagination={
-            <ListPagination pagination={pagination} loading={isFetching} label="Bulletins" />
+            <ListPagination pagination={pagination} label="Bulletins" />
           }
         >
           <DataGrid
