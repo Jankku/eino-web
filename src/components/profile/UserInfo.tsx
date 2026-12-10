@@ -84,10 +84,6 @@ export function UserInfo({
                   sx={{
                     width: 'fit-content',
                     borderRadius: '50%',
-                    '&&:focus-visible': {
-                      outline: '3px solid currentColor',
-                      outlineOffset: '4px',
-                    },
                   }}
                   onClick={() => toggleEditProfilePictureDialog()}
                 >

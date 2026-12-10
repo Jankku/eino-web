@@ -153,7 +153,7 @@ export function BarChart({ labels, data, onClick }: BarChartProps) {
                 aria-label={description}
                 title={description}
                 onClick={() => onClick(index)}
-                sx={{
+                sx={(theme) => ({
                   minWidth: 0,
                   p: 0,
                   border: 0,
@@ -161,12 +161,8 @@ export function BarChart({ labels, data, onClick }: BarChartProps) {
                   backgroundColor: 'transparent',
                   cursor: 'pointer',
                   '&:hover': { backgroundColor: 'action.hover' },
-                  '&:focus-visible': {
-                    outline: '2px solid',
-                    outlineColor: 'primary.main',
-                    outlineOffset: -2,
-                  },
-                }}
+                  '&:focus-visible': theme.applyFocusVisible('inset'),
+                })}
               />
             );
           })}

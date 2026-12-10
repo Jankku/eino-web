@@ -21,25 +21,9 @@ textarea,
   scroll-margin-bottom: 8px;
 }
 
-.MuiButtonBase-root:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: -3px;
-}
-
-a:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: -3px;
-}
-
 /* Route focus announces content without drawing a ring around static headings. */
 [data-navigation-focus]:is(h1, h2, h3, h4, h5, h6, main):focus {
   outline: none;
-}
-
-/* Keep button focus separate from the button's fill and text color. */
-.MuiButton-root:focus-visible {
-  outline: 2px solid var(--mui-palette-text-primary);
-  outline-offset: 3px;
 }
 
 .skip-link {
@@ -55,11 +39,4 @@ a:focus-visible {
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-@media (forced-colors: active) {
-  .MuiButtonBase-root:focus-visible,
-  a:focus-visible {
-    outline: 3px solid Highlight !important;
-  }
 }

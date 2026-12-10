@@ -16,6 +16,7 @@ declare module '@mui/material/styles' {
 }
 
 const theme = createTheme({
+  focusVisible: true,
   cssVariables: { colorSchemeSelector: 'class', nativeColor: true },
   colorSchemes: {
     light: {

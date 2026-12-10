@@ -75,7 +75,12 @@ export default function Appbar({ drawerWidth, drawerOpen, toggleDrawer }: Appbar
             justifyContent: { sm: 'space-between' },
           }}
         >
-          <Link to="/home" aria-label="Eino home">
+          <Box
+            component={Link}
+            to="/home"
+            aria-label="Eino home"
+            sx={(theme) => ({ '&:focus-visible': theme.applyFocusVisible('outset') })}
+          >
             <Typography
               sx={{
                 display: { xs: 'none', sm: 'block' },
@@ -91,7 +96,7 @@ export default function Appbar({ drawerWidth, drawerOpen, toggleDrawer }: Appbar
             >
               eino
             </Typography>
-          </Link>
+          </Box>
           <Box sx={{ minWidth: 0, flexGrow: 2 }}>
             <Stack
               direction="row"

@@ -22,7 +22,7 @@ export default function Dropzone({
       {...getRootProps({ role: 'button', 'aria-label': label, 'aria-disabled': options.disabled })}
       elevation={0}
       sx={[
-        {
+        (theme) => ({
           p: compact ? 2 : 3,
           border: '1px dashed',
           borderColor: compact ? 'divider' : 'primary.main',
@@ -35,13 +35,9 @@ export default function Dropzone({
             borderColor: 'primary.main',
             backgroundColor: 'action.selected',
           },
-          '&:focus-visible': {
-            outline: '2px solid',
-            outlineColor: 'primary.main',
-            outlineOffset: 3,
-          },
+          '&:focus-visible': theme.applyFocusVisible('outset'),
           '&[aria-disabled="true"]': { opacity: 0.6, cursor: 'default' },
-        },
+        }),
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >

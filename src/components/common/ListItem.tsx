@@ -138,10 +138,7 @@ export default function ListItem({
           sx={(theme) => ({
             position: 'absolute',
             inset: 0,
-            '&:focus-visible': {
-              outline: `2px solid ${theme.vars.palette.primary.main}`,
-              outlineOffset: '-2px',
-            },
+            '&:focus-visible': theme.applyFocusVisible('inset'),
           })}
         >
           <SrOnly>
