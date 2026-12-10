@@ -11,7 +11,7 @@ import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 import { useDisable2FA } from '../../data/profile/useDisable2FA';
 
 const totpFormSchema = z.object({
-  twoFactorCode: zodFields.otp,
+  twoFactorCode: zodFields.twoFactorCode,
 });
 
 type Disable2FADialogProps = {
@@ -75,6 +75,7 @@ export default function Disable2FADialog({ visible, closeDialog }: Disable2FADia
                   autoFocus
                   name="twoFactorCode"
                   label="Enter your two-factor code"
+                  helperText="You can also use a backup code"
                   autoComplete="one-time-code"
                 />
                 {errors.root?.serverError?.message ? (

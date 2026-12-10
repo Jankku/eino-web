@@ -5,7 +5,11 @@ import { useLocalStorage } from '@uidotdev/usehooks';
 import { useNavigate } from 'react-router';
 import { BulletinCondition } from '../../models/bulletin';
 
-const conditionsWithAction: BulletinCondition[] = ['2fa_not_enabled', 'email_not_verified'];
+const conditionsWithAction: BulletinCondition[] = [
+  '2fa_not_enabled',
+  '2fa_backup_codes_missing',
+  'email_not_verified',
+];
 
 type BulletinsProps = {
   drawerWidth: number;

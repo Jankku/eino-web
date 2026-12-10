@@ -25,6 +25,7 @@ export const bulletinVisibilities = [
 export type BulletinCondition = NonNullable<DbBulletin['condition']>;
 export const bulletinConditions = listingAll<BulletinCondition>()([
   '2fa_not_enabled',
+  '2fa_backup_codes_missing',
   'email_not_verified',
   'account_anniversary',
 ]);

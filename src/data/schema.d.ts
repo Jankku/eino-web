@@ -259,6 +259,8 @@ export interface paths {
               | 'two_factor_authentication_enabled'
               | 'two_factor_authentication_disabled'
               | 'two_factor_authentication_failed'
+              | 'two_factor_backup_code_used'
+              | 'two_factor_backup_codes_regenerated'
               | 'profile_shared'
               | 'profile_picture_updated'
               | 'profile_data_exported'
@@ -692,7 +694,14 @@ export interface paths {
              * @description Required when visibility is condition.
              * @default null
              */
-            condition?: ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary') | null;
+            condition?:
+              | (
+                  | '2fa_not_enabled'
+                  | '2fa_backup_codes_missing'
+                  | 'email_not_verified'
+                  | 'account_anniversary'
+                )
+              | null;
             /** Format: date-time */
             start_date: string;
             /** Format: date-time */
@@ -769,7 +778,14 @@ export interface paths {
              * @description Required when visibility is condition.
              * @default null
              */
-            condition?: ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary') | null;
+            condition?:
+              | (
+                  | '2fa_not_enabled'
+                  | '2fa_backup_codes_missing'
+                  | 'email_not_verified'
+                  | 'account_anniversary'
+                )
+              | null;
             /** Format: date-time */
             start_date: string;
             /** Format: date-time */
@@ -1242,7 +1258,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            'application/json': components['schemas']['ApiResultWithTokens'];
+            'application/json': components['schemas']['TwoFactorEnabled'];
           };
         };
         401: components['responses']['Unauthorized'];
@@ -1289,6 +1305,52 @@ export interface paths {
           };
           content: {
             'application/json': components['schemas']['ApiResultWithTokens'];
+          };
+        };
+        401: components['responses']['Unauthorized'];
+        403: components['responses']['Forbidden'];
+        422: components['responses']['ValidationError'];
+        500: components['responses']['InternalServerError'];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/2fa/backup-codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Regenerate backup codes */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            twoFactorCode: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['BackupCodes'];
           };
         };
         401: components['responses']['Unauthorized'];
@@ -3555,6 +3617,22 @@ export interface components {
       accessToken: string;
       refreshToken: string;
     };
+    TwoFactorEnabled: {
+      results: {
+        name: string;
+        message: string;
+        accessToken: string;
+        refreshToken: string;
+        backupCodes: string[];
+      }[];
+    };
+    BackupCodes: {
+      results: {
+        name: string;
+        message: string;
+        backupCodes: string[];
+      }[];
+    };
     AccessToken: {
       accessToken: string;
     };
@@ -3951,7 +4029,14 @@ export interface components {
        * @enum {string}
        */
       visibility: 'public' | 'authenticated' | 'user' | 'condition';
-      condition: ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary') | null;
+      condition:
+        | (
+            | '2fa_not_enabled'
+            | '2fa_backup_codes_missing'
+            | 'email_not_verified'
+            | 'account_anniversary'
+          )
+        | null;
       /** Format: date-time */
       start_date: string;
       /** Format: date-time */
@@ -3976,7 +4061,11 @@ export interface components {
         /** @enum {string} */
         type: 'success' | 'info' | 'warning' | 'error';
         /** @enum {string} */
-        condition?: '2fa_not_enabled' | 'email_not_verified' | 'account_anniversary';
+        condition?:
+          | '2fa_not_enabled'
+          | '2fa_backup_codes_missing'
+          | 'email_not_verified'
+          | 'account_anniversary';
       }[];
     };
     /** @enum {string} */
@@ -4001,6 +4090,8 @@ export interface components {
       | 'two_factor_authentication_enabled'
       | 'two_factor_authentication_disabled'
       | 'two_factor_authentication_failed'
+      | 'two_factor_backup_code_used'
+      | 'two_factor_backup_codes_regenerated'
       | 'profile_shared'
       | 'profile_picture_updated'
       | 'profile_data_exported'
@@ -4459,7 +4550,12 @@ export interface components {
                      */
                     visibility: 'public' | 'authenticated' | 'user' | 'condition';
                     condition:
-                      | ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary')
+                      | (
+                          | '2fa_not_enabled'
+                          | '2fa_backup_codes_missing'
+                          | 'email_not_verified'
+                          | 'account_anniversary'
+                        )
                       | null;
                     /** Format: date-time */
                     start_date: string;
@@ -4488,7 +4584,12 @@ export interface components {
                      */
                     visibility: 'public' | 'authenticated' | 'user' | 'condition';
                     condition:
-                      | ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary')
+                      | (
+                          | '2fa_not_enabled'
+                          | '2fa_backup_codes_missing'
+                          | 'email_not_verified'
+                          | 'account_anniversary'
+                        )
                       | null;
                     /** Format: date-time */
                     start_date: string;
@@ -4515,7 +4616,12 @@ export interface components {
                      */
                     visibility: 'public' | 'authenticated' | 'user' | 'condition';
                     condition:
-                      | ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary')
+                      | (
+                          | '2fa_not_enabled'
+                          | '2fa_backup_codes_missing'
+                          | 'email_not_verified'
+                          | 'account_anniversary'
+                        )
                       | null;
                     /** Format: date-time */
                     start_date: string;
@@ -4544,7 +4650,12 @@ export interface components {
                      */
                     visibility: 'public' | 'authenticated' | 'user' | 'condition';
                     condition:
-                      | ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary')
+                      | (
+                          | '2fa_not_enabled'
+                          | '2fa_backup_codes_missing'
+                          | 'email_not_verified'
+                          | 'account_anniversary'
+                        )
                       | null;
                     /** Format: date-time */
                     start_date: string;
@@ -4571,7 +4682,12 @@ export interface components {
                      */
                     visibility: 'public' | 'authenticated' | 'user' | 'condition';
                     condition:
-                      | ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary')
+                      | (
+                          | '2fa_not_enabled'
+                          | '2fa_backup_codes_missing'
+                          | 'email_not_verified'
+                          | 'account_anniversary'
+                        )
                       | null;
                     /** Format: date-time */
                     start_date: string;
@@ -4598,7 +4714,12 @@ export interface components {
                      */
                     visibility: 'public' | 'authenticated' | 'user' | 'condition';
                     condition:
-                      | ('2fa_not_enabled' | 'email_not_verified' | 'account_anniversary')
+                      | (
+                          | '2fa_not_enabled'
+                          | '2fa_backup_codes_missing'
+                          | 'email_not_verified'
+                          | 'account_anniversary'
+                        )
                       | null;
                     /** Format: date-time */
                     start_date: string;

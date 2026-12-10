@@ -29,7 +29,7 @@ export default function ChangeEmailDialog({
     z
       .object({
         email: zodFields.optionalEmail,
-        twoFactorCode: zodFields.optionalOtp,
+        twoFactorCode: zodFields.optionalTwoFactorCode,
       })
       .refine((data) => !is2FAEnabled || data.twoFactorCode, {
         path: ['twoFactorCode'],
@@ -106,6 +106,7 @@ export default function ChangeEmailDialog({
                 <TextField
                   name="twoFactorCode"
                   label="Enter your 2FA code"
+                  helperText="You can also use a backup code"
                   autoComplete="one-time-code"
                 />
               ) : undefined}

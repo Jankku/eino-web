@@ -14,7 +14,7 @@ import { useCustomSnackbar } from '../../hooks/useCustomSnackbar';
 
 const passwordFormSchema = z.object({
   password: zodFields.password,
-  twoFactorCode: zodFields.optionalOtp,
+  twoFactorCode: zodFields.optionalTwoFactorCode,
 });
 
 type DeleteAccountDialogProps = {
@@ -99,6 +99,7 @@ function DeleteAccountDialog({ is2FAEnabled, visible, closeDialog }: DeleteAccou
                 <TextField
                   name="twoFactorCode"
                   label="Enter your 2FA code"
+                  helperText="You can also use a backup code"
                   autoComplete="one-time-code"
                 />
               ) : undefined}

@@ -32,12 +32,15 @@ export const zodFields = {
     .trim()
     .min(6, 'OTP should be 6 digits long')
     .max(6, 'OTP should be 6 digits long'),
-  optionalOtp: z
-    .string()
+  // A 6-digit TOTP code or a backup code.
+  twoFactorCode: z
+    .string({
+      error: (issue) => (issue.input === undefined ? '2FA code is required' : 'Invalid 2FA code'),
+    })
     .trim()
-    .min(0)
-    .max(6, { message: 'OTP should be 6 digits long' })
-    .nullable(),
+    .min(6, 'Invalid 2FA code')
+    .max(32, 'Invalid 2FA code'),
+  optionalTwoFactorCode: z.string().trim().max(32, 'Invalid 2FA code').nullable(),
   optionalDate: z.iso.datetime({ offset: true }).nullable(),
 };
 

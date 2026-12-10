@@ -5,10 +5,10 @@ import { setAccessToken, setRefreshToken } from '../../utils/tokenStorage';
 const enable2FAQuery = async (twoFactorCode: string) => {
   const res = await client.post('/auth/2fa/enable', { json: { twoFactorCode } });
   // The backend revokes all earlier tokens, so continue the session with the returned ones.
-  const { message, accessToken, refreshToken } = res.results[0];
+  const { accessToken, refreshToken, backupCodes } = res.results[0];
   setAccessToken(accessToken);
   setRefreshToken(refreshToken);
-  return message;
+  return backupCodes;
 };
 
 export const useEnable2FA = () => {

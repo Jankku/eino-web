@@ -14,7 +14,7 @@ import Head from '../../components/common/Head';
 const newPasswordFormSchema = z.object({
   newPassword: zodFields.password,
   otp: zodFields.otp,
-  twoFactorCode: zodFields.optionalOtp,
+  twoFactorCode: zodFields.optionalTwoFactorCode,
 });
 
 export default function ResetPassword() {
@@ -88,6 +88,7 @@ export default function ResetPassword() {
               <TextField
                 name="twoFactorCode"
                 label="2FA code (if enabled)"
+                helperText="You can also use a backup code"
                 autoComplete="one-time-code"
               />
               {errors.root?.serverError?.message ? (

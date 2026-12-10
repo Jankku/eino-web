@@ -471,11 +471,13 @@ function OverviewContent({ data }: { data: AdminOverview }) {
               condition:
                 bulletin.condition === '2fa_not_enabled'
                   ? 'Users without 2FA'
-                  : bulletin.condition === 'email_not_verified'
-                    ? 'Unverified users'
-                    : bulletin.condition === 'account_anniversary'
-                      ? 'Account anniversary'
-                      : 'Conditional audience',
+                  : bulletin.condition === '2fa_backup_codes_missing'
+                    ? 'Users without backup codes'
+                    : bulletin.condition === 'email_not_verified'
+                      ? 'Unverified users'
+                      : bulletin.condition === 'account_anniversary'
+                        ? 'Account anniversary'
+                        : 'Conditional audience',
             };
             return (
               <Box

@@ -17,7 +17,7 @@ const locationStateSchema = z.object({
 });
 
 const otpFormSchema = z.object({
-  twoFactorCode: zodFields.otp,
+  twoFactorCode: zodFields.twoFactorCode,
 });
 
 export default function LoginVerify2FA() {
@@ -85,6 +85,7 @@ export default function LoginVerify2FA() {
                   autoFocus
                   name="twoFactorCode"
                   label="Enter your 2FA code"
+                  helperText="You can also use a backup code"
                   autoComplete="one-time-code"
                 />
                 {errors.root?.serverError?.message ? (

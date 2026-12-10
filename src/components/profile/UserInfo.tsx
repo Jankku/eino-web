@@ -20,12 +20,14 @@ import AlternateEmailIcon from '@mui/icons-material/AlternateEmail';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import RemoveModeratorIcon from '@mui/icons-material/RemoveModerator';
 import InfoIcon from '@mui/icons-material/Info';
+import KeyIcon from '@mui/icons-material/Key';
 import { getProfilePictureUrl } from '../../utils/profileUtil';
 import { useToggle } from '@uidotdev/usehooks';
 import ProfilePictureDialog from './ProfilePictureDialog';
 import ChangeEmailDialog from './ChangeEmailDialog';
 import Enable2FADialog from './Enable2FADialog';
 import Disable2FADialog from './Disable2FADialog';
+import RegenerateBackupCodesDialog from './RegenerateBackupCodesDialog';
 import ImportDialog from './ImportDialog';
 import ExportDialog from './ExportDialog';
 import DeleteAccountDialog from './DeleteAccountDialog';
@@ -53,6 +55,7 @@ export function UserInfo({
   const [changeEmailDialogOpen, toggleChangeEmailDialog] = useToggle(false);
   const [enable2FADialogOpen, toggleEnable2FADialog] = useToggle(false);
   const [disable2FADialogOpen, toggleDisable2FADialog] = useToggle(false);
+  const [regenerateBackupCodesDialogOpen, toggleRegenerateBackupCodesDialog] = useToggle(false);
   const [exportDialogOpen, toggleExportDialog] = useToggle(false);
   const [importDialogOpen, toggleImportDialog] = useToggle(false);
   const [deleteAccountDialogOpen, toggleDeleteAccountDialog] = useToggle(false);
@@ -218,14 +221,24 @@ export function UserInfo({
               }
               actions={
                 totpEnabledOn ? (
-                  <Button
-                    startIcon={<RemoveModeratorIcon />}
-                    variant="contained"
-                    color="secondary"
-                    onClick={() => toggleDisable2FADialog()}
-                  >
-                    Disable 2FA
-                  </Button>
+                  <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+                    <Button
+                      startIcon={<KeyIcon />}
+                      variant="contained"
+                      color="primary"
+                      onClick={() => toggleRegenerateBackupCodesDialog()}
+                    >
+                      Backup codes
+                    </Button>
+                    <Button
+                      startIcon={<RemoveModeratorIcon />}
+                      variant="contained"
+                      color="secondary"
+                      onClick={() => toggleDisable2FADialog()}
+                    >
+                      Disable 2FA
+                    </Button>
+                  </Stack>
                 ) : (
                   <Button
                     startIcon={<ShieldOutlinedIcon />}
@@ -293,6 +306,13 @@ export function UserInfo({
 
       {disable2FADialogOpen ? (
         <Disable2FADialog visible={disable2FADialogOpen} closeDialog={toggleDisable2FADialog} />
+      ) : undefined}
+
+      {regenerateBackupCodesDialogOpen ? (
+        <RegenerateBackupCodesDialog
+          visible={regenerateBackupCodesDialogOpen}
+          closeDialog={toggleRegenerateBackupCodesDialog}
+        />
       ) : undefined}
 
       {exportDialogOpen ? (
