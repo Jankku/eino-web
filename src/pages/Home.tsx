@@ -13,7 +13,7 @@ import InfoCardButton from '../components/home/InfoCardButton';
 import Head from '../components/common/Head';
 
 export default function Home() {
-  const columnCount = useColumnCalculator();
+  const columnCount = useColumnCalculator('home');
 
   return (
     <Container maxWidth="md">

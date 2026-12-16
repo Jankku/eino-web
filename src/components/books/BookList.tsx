@@ -1,21 +1,16 @@
 import { Box, Stack, ImageList, Typography } from '@mui/material';
 import { useColumnCalculator } from '../../hooks/useColumnCalculator';
-import ListItem from '../common/ListItem';
 import ListItemImage from '../common/ListItemImage';
-import { listItemTypes } from '../../hooks/useListItemType';
 import { BookWithId } from '../../models/book';
 import { useRestoreItemFocus } from '../../hooks/useRestoreItemFocus';
 
 type BookListProps = {
   books: BookWithId[];
-  itemType: string;
 };
 
-export default function BookList({ books, itemType }: BookListProps) {
-  const columnCount = useColumnCalculator(itemType);
+export default function BookList({ books }: BookListProps) {
+  const columnCount = useColumnCalculator();
   const { getItemLinkState } = useRestoreItemFocus();
-
-  const ListItemComponent = itemType === listItemTypes.CARD ? ListItem : ListItemImage;
 
   if (books.length === 0) {
     return (
@@ -30,7 +25,7 @@ export default function BookList({ books, itemType }: BookListProps) {
     <Box component="section">
       <ImageList cols={columnCount} gap={12}>
         {books.map((book) => (
-          <ListItemComponent
+          <ListItemImage
             key={book.book_id}
             title={book.title}
             detailText={book.author}

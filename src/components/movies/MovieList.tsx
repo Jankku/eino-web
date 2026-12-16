@@ -1,21 +1,16 @@
 import { Box, Stack, ImageList, Typography } from '@mui/material';
 import { useColumnCalculator } from '../../hooks/useColumnCalculator';
-import ListItem from '../common/ListItem';
 import ListItemImage from '../common/ListItemImage';
-import { listItemTypes } from '../../hooks/useListItemType';
 import { MovieWithId } from '../../models/movie';
 import { useRestoreItemFocus } from '../../hooks/useRestoreItemFocus';
 
 type MovieListProps = {
-  itemType: string;
   movies: MovieWithId[];
 };
 
-export default function MovieList({ itemType, movies }: MovieListProps) {
-  const columnCount = useColumnCalculator(itemType);
+export default function MovieList({ movies }: MovieListProps) {
+  const columnCount = useColumnCalculator();
   const { getItemLinkState } = useRestoreItemFocus();
-
-  const ListItemComponent = itemType === listItemTypes.CARD ? ListItem : ListItemImage;
 
   if (movies.length === 0) {
     return (
@@ -30,7 +25,7 @@ export default function MovieList({ itemType, movies }: MovieListProps) {
     <Box component="section">
       <ImageList cols={columnCount} gap={12}>
         {movies.map((movie) => (
-          <ListItemComponent
+          <ListItemImage
             key={movie.movie_id}
             title={movie.title}
             detailText={movie.director}

@@ -13,17 +13,14 @@ import ListPagination from '../../components/common/ListPagination';
 import ListDetailLayout from '../../components/layout/ListDetailLayout';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import CreateFab from '../../components/common/CreateFab';
-import { useListItemType } from '../../hooks/useListItemType';
 import ListEmpty from '../../components/common/ListEmpty';
 import SortSelect from '../../components/common/SortSelect';
-import ListViewToggle from '../../components/common/ListViewToggle';
 import Head from '../../components/common/Head';
 
 export default function Movies() {
   const isMobile = useIsMobile();
   const { movieId } = useParams();
   const [status, setStatus] = useLocalStorage('movieSort', 'all');
-  const { itemType, toggleItemType } = useListItemType('movieItemType');
   const [searchparams, setSearchParams] = useSearchParams();
   const sort = searchparams.get('sort') || 'title';
   const order = searchparams.get('order') || 'ascending';
@@ -134,9 +131,6 @@ export default function Movies() {
                     </Box>
                   ) : null}
                   <Box component="li" sx={{ display: 'inline-flex' }}>
-                    <ListViewToggle itemType={itemType} onToggle={toggleItemType} />
-                  </Box>
-                  <Box component="li" sx={{ display: 'inline-flex' }}>
                     <SmallSelect label="Status" value={status} onChange={onStatusChange}>
                       {movieSortStatuses.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -159,7 +153,7 @@ export default function Movies() {
                   label="Movies"
                   actions={<SortSelect fieldOptions={movieSortFields} onChange={onSort} />}
                 />
-                <MovieList movies={data} itemType={itemType} />
+                <MovieList movies={data} />
                 {data.length > 0 ? <ListPagination pagination={pagination} label="Movies" /> : null}
               </>
             )}

@@ -13,10 +13,8 @@ import { useServerPagination, useRecoverPage } from '../../hooks/useServerPagina
 import ListPagination from '../../components/common/ListPagination';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import BookActionsFab from '../../components/books/BookActionsFab';
-import { useListItemType } from '../../hooks/useListItemType';
 import ListEmpty from '../../components/common/ListEmpty';
 import SortSelect from '../../components/common/SortSelect';
-import ListViewToggle from '../../components/common/ListViewToggle';
 import Head from '../../components/common/Head';
 
 export default function Books() {
@@ -28,7 +26,6 @@ export default function Books() {
   const order = searchparams.get('order') || 'ascending';
   const filter = searchparams.get('filter') || '';
   const { page, pageSize } = useServerPagination(25, JSON.stringify([status, sort, order, filter]));
-  const { itemType, toggleItemType } = useListItemType('bookItemType');
   const [addDialogOpen, toggleAddDialog] = useToggle(false);
   // Local-storage updates are synchronous, so defer the complete query selection
   // to keep the current list and detail mounted while the next results load.
@@ -124,9 +121,6 @@ export default function Books() {
                     </Box>
                   ) : null}
                   <Box component="li" sx={{ display: 'inline-flex' }}>
-                    <ListViewToggle itemType={itemType} onToggle={toggleItemType} />
-                  </Box>
-                  <Box component="li" sx={{ display: 'inline-flex' }}>
                     <SmallSelect label="Status" value={status} onChange={onStatusChange}>
                       {bookSortStatuses.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -149,7 +143,7 @@ export default function Books() {
                   label="Books"
                   actions={<SortSelect fieldOptions={bookSortFields} onChange={onSort} />}
                 />
-                <BookList books={data} itemType={itemType} />
+                <BookList books={data} />
                 {data.length > 0 ? <ListPagination pagination={pagination} label="Books" /> : null}
               </>
             )}
