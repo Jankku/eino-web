@@ -26,20 +26,20 @@ $ echo "VITE_BASE_URL=<URL>" > .env
 Install dependencies.
 
 ```sh
-$ npm install
+$ bun install
 ```
 
 Start development server.
 
 ```sh
-$ npm run dev
+$ bun run dev
 ```
 
 ## Build
 Build minified production version with the following command.
 
 ```sh
-$ npm run build
+$ bun run build
 ```
 
 ## Testing
@@ -50,13 +50,13 @@ Before running E2E tests, make sure that backend is running and that `VITE_BASE_
 
 ```sh
 # Run unit tests
-$ npm run test:unit
+$ bun run test:unit
 
 # Run e2e tests
-$ npm run test:e2e
+$ bun run test:e2e
 
 # Run both unit and e2e tests
-$ npm run test
+$ bun run test
 ```
 
 ## License

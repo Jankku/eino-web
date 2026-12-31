@@ -2,8 +2,8 @@
 
 ```
 # Lint and typecheck after editing files
-npm run lint
-npm run typecheck
+bun run lint
+bun run typecheck
 ```
 
 - Create unit tests only for specific logic that requires it, such as custom hooks or utility functions

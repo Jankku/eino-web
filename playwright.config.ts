@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   globalSetup: './e2e/globalSetup.ts',
   webServer: {
-    command: 'npm run dev',
+    command: 'bun run dev',
     port: 3000,
   },
   testDir: './e2e',

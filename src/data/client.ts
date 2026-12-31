@@ -117,7 +117,7 @@ function method<M extends Method>(m: M) {
 
 /**
  * Typed wrapper around the ky `api` instance, using types generated from the backend OpenAPI spec.
- * Paths are relative to `/api/v2`, as in the spec. Regenerate types with `npm run gen:api`.
+ * Paths are relative to `/api/v2`, as in the spec. Regenerate types with `bun run gen:api`.
  */
 export const client = {
   get: method('get'),
