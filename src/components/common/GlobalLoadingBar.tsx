@@ -22,11 +22,16 @@ function DelayedProgress() {
         right: 0,
         pointerEvents: 'none',
         zIndex: (theme) => theme.zIndex.tooltip + 1,
+        // The page, dialog or button already shows its own spinner
+        'body:has(.MuiCircularProgress-root) &': { display: 'none' },
       }}
     />
   );
 }
 
 export default function GlobalLoadingBar() {
-  return useIsFetching() > 0 ? <DelayedProgress /> : null;
+  // Background refreshes keep their data on screen, so only count queries without data
+  const loadingCount = useIsFetching({ predicate: (query) => query.state.data === undefined });
+
+  return loadingCount > 0 ? <DelayedProgress /> : null;
 }
