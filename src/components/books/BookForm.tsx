@@ -4,7 +4,9 @@ import { bookStatus } from '../../models/bookStatus';
 import AddCircle from '@mui/icons-material/AddCircle';
 import TextField from '../form/TextField';
 import DatePicker from '../form/DatePicker';
+import FinishedDatePicker from '../form/FinishedDatePicker';
 import Select from '../form/Select';
+import StatusSelect from '../form/StatusSelect';
 import LanguageAutocomplete from '../form/LanguageAutocomplete';
 
 type BookFormProps = {
@@ -58,7 +60,7 @@ export default function BookForm({ onShowCovers }: BookFormProps) {
           sx={{ flexWrap: 'wrap', width: '100%', gap: 1, justifyContent: 'space-between' }}
         >
           <DatePicker name="start_date" label="Started" sx={{ marginTop: 1, flexGrow: 1 }} />
-          <DatePicker name="end_date" label="Finished" sx={{ marginTop: 1, flexGrow: 1 }} />
+          <FinishedDatePicker />
         </Stack>
       </Stack>
       <Stack
@@ -78,7 +80,7 @@ export default function BookForm({ onShowCovers }: BookFormProps) {
           <LanguageAutocomplete name="language_code" label="Language" />
         </Box>
         <Box>
-          <Select name="status" label="Status">
+          <StatusSelect>
             {bookStatus.map((item) => {
               return (
                 <option key={item.value} value={item.value}>
@@ -86,7 +88,7 @@ export default function BookForm({ onShowCovers }: BookFormProps) {
                 </option>
               );
             })}
-          </Select>
+          </StatusSelect>
         </Box>
       </Stack>
     </>

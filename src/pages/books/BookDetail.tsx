@@ -17,6 +17,7 @@ import DoneIcon from '@mui/icons-material/Done';
 import CompleteDialog from '../../components/common/CompleteDialog';
 import { useUpdateBook } from '../../data/books/useUpdateBook';
 import { bookSchema, toBookFormValues } from '../../models/book';
+import { getReadingText } from '../../utils/statusUtil';
 import { languageCodeToName } from '../../utils/languages';
 import ScoreChip from '../../components/common/ScoreChip';
 import StatusChip from '../../components/common/StatusChip';
@@ -58,8 +59,8 @@ export default function BookDetail() {
       ? `${formattedStatus} ${endDateRelativeToNow}${readingTimeRelative ? ` in ${readingTimeRelative}` : ''}`
       : data.status === 'dropped' && end
         ? `${formattedStatus} ${endDateRelativeToNow}`
-        : data.status === 'reading' && readingTimeRelative
-          ? `${formattedStatus} for ${readingTimeRelative}`
+        : isReading
+          ? getReadingText(start)
           : data.status === 'on-hold' && end
             ? `${formattedStatus} for ${endDateRelativeToNow?.replace('ago', '')}`
             : formattedStatus;
@@ -135,9 +136,11 @@ export default function BookDetail() {
                 status={data.status}
                 chipText={statusChipText}
                 tooltipText={
-                  start && end
-                    ? `Reading time: ${readingTimeRelative} (${start.toLocaleString()}–${end.toLocaleString()})`
-                    : ''
+                  isReading && start
+                    ? `Started ${start.toLocaleString()}`
+                    : !isPlanned && start && end
+                      ? `Reading time: ${readingTimeRelative} (${start.toLocaleString()}–${end.toLocaleString()})`
+                      : ''
                 }
               />
             </Stack>

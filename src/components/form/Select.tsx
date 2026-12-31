@@ -15,6 +15,8 @@ type SelectProps = Omit<
   name: string;
   label: string;
   helperText?: string;
+  /** Replaces the form's own handler, so it must update the field itself. */
+  onChange?: MUISelectProps['onChange'];
 };
 
 export default function Select({

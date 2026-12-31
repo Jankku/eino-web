@@ -4,7 +4,9 @@ import { movieStatus } from '../../models/movieStatus';
 import { AddCircle } from '@mui/icons-material';
 import TextField from '../form/TextField';
 import DatePicker from '../form/DatePicker';
+import FinishedDatePicker from '../form/FinishedDatePicker';
 import Select from '../form/Select';
+import StatusSelect from '../form/StatusSelect';
 
 type MovieFormProps = {
   onShowPosters: () => void;
@@ -60,7 +62,7 @@ export default function MovieForm({ onShowPosters }: MovieFormProps) {
           sx={{ flexWrap: 'wrap', width: '100%', gap: 1, justifyContent: 'space-between' }}
         >
           <DatePicker name="start_date" label="Started" sx={{ marginTop: 1, flexGrow: 1 }} />
-          <DatePicker name="end_date" label="Finished" sx={{ marginTop: 1, flexGrow: 1 }} />
+          <FinishedDatePicker />
         </Stack>
       </Stack>
       <Stack
@@ -77,7 +79,7 @@ export default function MovieForm({ onShowPosters }: MovieFormProps) {
           </Select>
         </Box>
         <Box>
-          <Select name="status" label="Status">
+          <StatusSelect>
             {movieStatus.map((item) => {
               return (
                 <option key={item.value} value={item.value}>
@@ -85,7 +87,7 @@ export default function MovieForm({ onShowPosters }: MovieFormProps) {
                 </option>
               );
             })}
-          </Select>
+          </StatusSelect>
         </Box>
       </Stack>
     </>
